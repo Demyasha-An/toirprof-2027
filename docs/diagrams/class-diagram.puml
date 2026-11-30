@@ -251,11 +251,11 @@ Equipment "1" -- "0..*" MaintenanceSchedule : включено в график >
 Equipment "1" -- "0..*" WorkOrder : обслуживается по >
 
 MaintenanceType "1" -- "0..*" MaintenanceSchedule : определяет вид ТО >
-MaintenanceType "1" -- "0..*" WorkOrder : вид работ >
+MaintenanceType "0..1" -- "0..*" WorkOrder : вид работ >
 
-MaintenanceSchedule "0..1" -- "0..1" WorkOrder : порождает >
+MaintenanceSchedule "0..1" -- "0..*" WorkOrder : порождает >
 
-Crew "1" -- "0..*" WorkOrder : выполняет >
+Crew "0..1" -- "0..*" WorkOrder : выполняет >
 User "1" -- "0..*" WorkOrder : создал >
 User "0..1" -- "0..*" WorkOrder : назначен исполнителем >
 User "0..1" -- "0..*" Equipment : создал / изменил >
