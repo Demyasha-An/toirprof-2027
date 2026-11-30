@@ -35,6 +35,10 @@ if (-not (Test-Path $envFile)) {
 # ---------- База данных ----------
 if (-not $SkipDb) {
     Require-Command docker
+    docker info *> $null
+    if ($LASTEXITCODE -ne 0) {
+        throw "Docker-демон не запущен. Запустите Docker Desktop: docker desktop start"
+    }
     Push-Location (Join-Path $root 'db')
     try {
         if ($RecreateDb) {
@@ -54,8 +58,8 @@ if (-not $SkipDb) {
         $files = @('01_schema.sql','02_functions.sql','03_triggers.sql','04_seed.sql','05_verify.sql')
         foreach ($f in $files) {
             Write-Host "  -> $f"
-            Get-Content (Join-Path $root "db\sql\$f") -Raw |
-                docker exec -i toirprof-postgres psql -v ON_ERROR_STOP=1 -U toirprof -d toirprof -q
+            # SQL-файлы читаются внутри контейнера из /sql — без проблем с кодировкой PowerShell.
+            docker exec toirprof-postgres psql -v ON_ERROR_STOP=1 -U toirprof -d toirprof -q -f "/sql/$f"
             if ($LASTEXITCODE -ne 0) { throw "Ошибка при выполнении $f" }
         }
         Write-Host "SQL-пакет применён. Ожидается 54/54 PASS." -ForegroundColor Green

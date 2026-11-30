@@ -51,3 +51,6 @@ reports/generated/
 
 # Reference materials (read-only, not part of the deliverable)
 reference/
+
+# Local tools (PlantUML jar и подобное)
+docs/diagrams/tools/*.jar

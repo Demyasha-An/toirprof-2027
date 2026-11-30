@@ -20,13 +20,19 @@
 ### 1. База данных
 
 ```powershell
+docker desktop start          # если демон ещё не запущен
 cd db
 docker compose up -d
-# дождаться готовности
-Get-Content sql\01_schema.sql, sql\02_functions.sql, sql\03_triggers.sql, sql\04_seed.sql, sql\05_verify.sql | docker exec -i toirprof-postgres psql -U toirprof -d toirprof
+docker exec toirprof-postgres psql -v ON_ERROR_STOP=1 -U toirprof -d toirprof -q -f /sql/01_schema.sql
+docker exec toirprof-postgres psql -v ON_ERROR_STOP=1 -U toirprof -d toirprof -q -f /sql/02_functions.sql
+docker exec toirprof-postgres psql -v ON_ERROR_STOP=1 -U toirprof -d toirprof -q -f /sql/03_triggers.sql
+docker exec toirprof-postgres psql -v ON_ERROR_STOP=1 -U toirprof -d toirprof -q -f /sql/04_seed.sql
+docker exec toirprof-postgres psql -v ON_ERROR_STOP=1 -U toirprof -d toirprof -q -f /sql/05_verify.sql
 ```
 
-Ожидание: `54/54 PASS`.
+Ожидание: `ИТОГО: все проверки пройдены` (54/54).
+
+Либо одной командой из корня: `powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1`.
 
 ### 2. API
 
