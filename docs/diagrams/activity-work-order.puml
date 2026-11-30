@@ -2,10 +2,11 @@
 ' ============================================================================
 '  ТОиР-Проф 2027 — Диаграмма деятельности: жизненный цикл заявки (А.2)
 '  Рендер: java -jar tools/plantuml.jar -tpng activity-work-order.puml
+'          java -jar tools/plantuml.jar -tsvg activity-work-order.puml
+'          powershell -File tools/svg2pdf.ps1 activity-work-order.svg
 ' ============================================================================
 
 skinparam dpi 150
-skinparam conditionStyle inside
 skinparam shadowing false
 skinparam defaultFontSize 13
 skinparam defaultFontName "Segoe UI"
@@ -14,8 +15,6 @@ skinparam ActivityBorderColor #2F5597
 skinparam ActivityDiamondBackgroundColor #FFF2CC
 skinparam ActivityDiamondBorderColor #BF9000
 skinparam ArrowColor #1F3864
-skinparam noteBackgroundColor #FFF6D9
-skinparam noteBorderColor #BF9000
 
 title Жизненный цикл заявки на ремонт и ТО
 

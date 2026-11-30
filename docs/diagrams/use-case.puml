@@ -92,25 +92,34 @@ package "ТОиР-Проф" {
 }
 
 ' --- Актор → варианты использования ---
+Admin --> UC01
 Admin --> UC03
 Admin --> UC04
+Admin --> UC06
+Admin --> UC07
+Admin --> UC08
+Admin --> UC09
+Admin --> UC12
+Admin --> UC13
+Admin --> UC16
 Admin --> UC42
-Admin --> UC01
 
-Engineer --> UC07
+Engineer --> UC01
+Engineer --> UC06
 Engineer --> UC08
-Engineer --> UC09
-Engineer --> UC10
 Engineer --> UC12
 Engineer --> UC13
 Engineer --> UC14
 Engineer --> UC17
 Engineer --> UC18
 Engineer --> UC19
+Engineer --> UC21
 Engineer --> UC39
-Engineer --> UC01
 
+Master --> UC01
 Master --> UC06
+Master --> UC07
+Master --> UC08
 Master --> UC10
 Master --> UC11
 Master --> UC17
@@ -124,21 +133,20 @@ Master --> UC27
 Master --> UC32
 Master --> UC34
 Master --> UC36
-Master --> UC01
 
+CrewMember --> UC01
 CrewMember --> UC22
 CrewMember --> UC29
 CrewMember --> UC30
 CrewMember --> UC31
-CrewMember --> UC01
 
+Manager --> UC01
+Manager --> UC37
 Manager --> UC38
 Manager --> UC39
 Manager --> UC40
 Manager --> UC41
-Manager --> UC37
 Manager --> UC42
-Manager --> UC01
 
 ' --- include / extend ---
 UC01 ..> UC02 : <<include>>
@@ -147,6 +155,7 @@ UC27 ..> UC28 : <<include>>
 UC32 ..> UC33 : <<include>>
 UC34 ..> UC35 : <<include>>
 UC14 ..> UC15 : <<include>>
+UC21 ..> UC23 : <<include>>
 UC03 ..> UC05 : <<extend>>
 UC11 ..> UC06 : <<extend>>
 UC20 ..> UC17 : <<extend>>

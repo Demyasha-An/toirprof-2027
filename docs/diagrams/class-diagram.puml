@@ -274,7 +274,7 @@ note bottom of WorkOrder
   Для аварийной заявки failure_reason обязателен.
 end note
 
-note bottom of WorkOrderMaterial
+note right of WorkOrderMaterial
   unit_price копируется на момент списания,
   cost = quantity * unit_price (GENERATED ALWAYS).
 end note
