@@ -5,7 +5,11 @@ from __future__ import annotations
 
 def test_dashboard_summary(client, admin_headers):
     """Сводка дашборда: парк оборудования и срезы непусты."""
-    response = client.get("/api/dashboard/summary", headers=admin_headers)
+    response = client.get(
+        "/api/dashboard/summary",
+        params={"dateFrom": "2026-01-01", "dateTo": "2026-12-31"},
+        headers=admin_headers,
+    )
 
     assert response.status_code == 200
     data = response.json()["data"]

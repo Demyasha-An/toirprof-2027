@@ -1,20 +1,24 @@
-"""Роутер аутентификации: вход и профиль."""
+"""Роутер аутентификации: вход, профиль, регистрация."""
 
 from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.errors import ApiError
-from app.core.security import CurrentUser, create_access_token, verify_password
+from app.core.security import (
+    CurrentUser,
+    create_access_token,
+    verify_password,
+)
 from app.models import User
-from app.schemas.auth import LoginRequest, TokenResponse, UserMe
+from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserMe
 from app.schemas.common import Envelope
-from app.services.users import serialize_me
+from app.services.users import register_user, serialize_me
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -68,3 +72,31 @@ def me(
 ) -> Envelope[UserMe]:
     """Профиль пользователя из токена."""
     return Envelope(success=True, data=serialize_me(db, user), message="OK")
+
+
+@router.post(
+    "/register",
+    response_model=Envelope[UserMe],
+    status_code=status.HTTP_201_CREATED,
+    summary="Регистрация",
+    description=(
+        "Самостоятельная регистрация: роль всегда crew_member, учётная запись "
+        "активна. Дубль email или телефона → 409, кривой payload → 400."
+    ),
+    responses={
+        201: {"description": "Пользователь создан"},
+        400: {"description": "Некорректные данные (email, телефон, пароль)"},
+        409: {"description": "Email или телефон уже заняты"},
+    },
+)
+def register(
+    payload: RegisterRequest,
+    db: Annotated[Session, Depends(get_db)],
+) -> Envelope[UserMe]:
+    """Регистрация нового пользователя с ролью «член бригады»."""
+    user = register_user(db, payload)
+    return Envelope(
+        success=True,
+        data=serialize_me(db, user),
+        message="Регистрация выполнена. Роль — член бригады",
+    )

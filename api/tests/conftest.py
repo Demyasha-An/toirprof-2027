@@ -50,7 +50,11 @@ def db_session(engine) -> Iterator[Session]:
 
 @pytest.fixture
 def client(db_session: Session) -> Iterator[TestClient]:
-    """TestClient с подменой зависимости get_db на тестовую сессию."""
+    """TestClient с подменой зависимости get_db на тестовую сессию.
+
+    Rate limit по умолчанию выключен, чтобы прогон сотни тестов не упирался
+    в общий лимит; тест лимита включает его сам.
+    """
 
     def override_get_db() -> Iterator[Session]:
         try:
@@ -60,9 +64,14 @@ def client(db_session: Session) -> Iterator[TestClient]:
             raise
 
     app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as test_client:
-        yield test_client
-    app.dependency_overrides.clear()
+    previous_enabled = settings.rate_limit_enabled
+    settings.rate_limit_enabled = False
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.clear()
+        settings.rate_limit_enabled = previous_enabled
 
 
 def login(client: TestClient, email: str, password: str = DEMO_PASSWORD) -> str:

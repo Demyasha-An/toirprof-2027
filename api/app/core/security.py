@@ -69,6 +69,28 @@ def _load_user(db: Session, user_id: int) -> User | None:
     return db.execute(select(User).where(User.id == user_id)).scalar_one_or_none()
 
 
+def load_user_from_token(db: Session, token: str) -> User:
+    """Пользователь по «сырому» токену (для SSE через query-параметр).
+
+    EventSource в браузере не умеет заголовок ``Authorization``, поэтому
+    поток дополнительно принимает ``?token=...``.
+    """
+    payload = decode_token(token)
+    subject = payload.get("sub")
+    if subject is None:
+        raise ApiError(401, "В токене отсутствует идентификатор пользователя", "INVALID_TOKEN")
+    try:
+        user_id = int(subject)
+    except (TypeError, ValueError) as exc:
+        raise ApiError(401, "Некорректный токен авторизации", "INVALID_TOKEN") from exc
+    user = _load_user(db, user_id)
+    if user is None:
+        raise ApiError(401, "Пользователь из токена не найден", "UNAUTHORIZED")
+    if not user.is_active:
+        raise ApiError(403, "Учётная запись деактивирована", "USER_DISABLED")
+    return user
+
+
 def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
     db: Annotated[Session, Depends(get_db)],

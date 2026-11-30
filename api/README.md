@@ -2,11 +2,12 @@
 =====================
 
 Один каталог — ``api/``. Сделано в рамках **Milestone 1** (вертикальный срез:
-health, auth, RBAC, оборудование, виды ТО) и **Milestone 2** (справочники,
-график ТО, заявки с жизненным циклом, аналитика).
+health, auth, RBAC, оборудование, виды ТО), **Milestone 2** (справочники,
+график ТО, заявки с жизненным циклом, аналитика) и **Milestone 3** (отчёты
+PDF/XLSX с временной ссылкой, SSE, rate limit 429, регистрация).
 
 Технологии: Python 3.13, FastAPI, SQLAlchemy 2 (psycopg 3), Pydantic v2,
-PyJWT (HS256), bcrypt, pytest + httpx.
+PyJWT (HS256), bcrypt, ReportLab, openpyxl, pytest + httpx.
 
 Структура
 ---------
@@ -16,19 +17,23 @@ PyJWT (HS256), bcrypt, pytest + httpx.
     api/
     ├── pyproject.toml
     ├── app/
-    │   ├── main.py            сборка приложения, CORS, /api/health
+    │   ├── main.py            сборка приложения, CORS, rate limit, /api/health
     │   ├── core/
     │   │   ├── config.py      pydantic-settings (.env из корня, api/, db/)
     │   │   ├── db.py          engine, SessionLocal, get_db
     │   │   ├── security.py    bcrypt, JWT, get_current_user
     │   │   ├── rbac.py        роли по операциям, ограничение мастера цехом
-    │   │   └── errors.py      конверт, ApiError, перевод ошибок БД, 400/401/403/409/500
+    │   │   ├── errors.py      конверт, ApiError, перевод ошибок БД, 400/401/403/409/410/429/500
+    │   │   ├── events.py      потокобезопасный SSE-брокер (asyncio.Queue)
+    │   │   └── ratelimit.py   скользящее окно 60 с, 429 + Retry-After
     │   ├── models/            SQLAlchemy-модели всех 14 таблиц
     │   ├── schemas/           Envelope, Page, auth, equipment, maintenance,
-    │   │                      references, schedule, work_order, analytics
+    │   │                      references, schedule, work_order, analytics, reports
     │   ├── services/          бизнес-логика (роутеры без SQL)
+    │   ├── reports/           PDF (ReportLab) и XLSX (openpyxl), шрифт DejaVu
     │   └── api/v1/            auth, equipment, maintenance, references,
-    │                          schedule, work_orders, analytics
+    │                          schedule, work_orders, analytics, reports, events
+    ├── var/reports/           сгенерированные файлы (UUID, не в Git)
     └── tests/                 pytest (транзакция с откатом)
 
 Запуск
@@ -42,6 +47,9 @@ PyJWT (HS256), bcrypt, pytest + httpx.
     .venv\\Scripts\\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Swagger: http://127.0.0.1:8000/api/docs · OpenAPI: http://127.0.0.1:8000/api/openapi.json
+
+Краткое руководство по API и контракт: ``docs/api/README.md`` и
+``docs/api/openapi.json``.
 
 Тесты::
 
@@ -71,6 +79,7 @@ bcrypt-хеш пароля ``toirprof`` (``$2b$11$…``, cost 11, сгенери
 GET           /api/health                    200    —                          статус + БД
 POST          /api/auth/login                200    —                          `{accessToken, tokenType, expiresIn, user}`
 GET           /api/auth/me                   200    any                        профиль, роль, цех, бригады
+POST          /api/auth/register             201    —                          регистрация (роль crew_member, дубль → 409)
 ------------- ------------------------------ ------ -------------------------- ---------------------------------
 GET           /api/equipment                 200    any; master@ws             список, фильтры, поиск, пагинация
 GET           /api/equipment/select          200    any; master@ws             лёгкий список {id, label}
@@ -139,6 +148,11 @@ GET           /api/dashboard/summary         200    any; master@ws             K
 GET           /api/analytics                 200    any; master@ws             распределения + тренд (day/week/month)
 GET           /api/analytics/downtime        200    any; master@ws             динамика простоев + топ-5
 GET           /api/analytics/crews           200    any                          рейтинг бригад
+------------- ------------------------------ ------ -------------------------- ---------------------------------
+GET           /api/reports                   200    any                          каталог типов отчётов
+POST          /api/reports/export            200    any; master@ws               PDF/XLSX + ссылка (TTL 15 с)
+GET           /api/reports/download/{token}  200    —                          файл по ссылке; 404/410
+GET           /api/dashboard/events          200    any (Bearer или ?token=)      SSE-поток событий, ping 15 с
 ============= ============================== ====== ========================== =================================
 
 Параметры запросов (Milestone 2)
@@ -157,6 +171,45 @@ dateFrom, dateTo, page, pageSize``; ``/upcoming?days=7&workshopId``; ``/overdue?
 
 **GET /api/analytics***: ``dateFrom, dateTo, workshopId, period(day|week|month)``
 (по умолчанию — последние 30 дней).
+
+Отчёты (Milestone 3)
+--------------------
+
+Типы и параметры ``POST /api/reports/export`` (тело
+``{reportType, params:{dateFrom, dateTo, workshopId?}}``):
+
+=============== ===== ===========================================================
+``reportType``  Файл  Содержимое
+=============== ===== ===========================================================
+workshop-summary PDF  парк и статусы, заявки (созданы/выполнены/просрочены),
+                      простой, среднее время, причины отказов, топ-5 материалов
+downtime         PDF  таблица простоев + итоги + топ-5 оборудования
+work-orders      XLSX реестр заявок за период: тип, статус, даты, бригада, ₽
+materials        XLSX расход материалов: количество, стоимость, остаток, дефицит
+=============== ===== ===========================================================
+
+Ответ — ``{url, token, expiresAt, fileName, contentType, sizeBytes, ttlSeconds}``.
+Файл пишется в ``api/var/reports/`` под именем UUID. Ссылка живёт
+``REPORT_TTL_SECONDS`` (по умолчанию 15 с): после — **410 Gone**, неизвестный
+токен — **404**. Просроченные файлы удаляются при каждом экспорте.
+
+SSE
+---
+
+``GET /api/dashboard/events?token=<JWT>`` (или ``Authorization: Bearer``) —
+``text/event-stream``. События: ``work_order.created``,
+``work_order.status_changed``, ``equipment.status_changed``,
+``schedule.updated``, ``material.low_stock``; heartbeat ``event: ping`` каждые
+15 с. Брокер потокобезопасен: сервисы публикуют событие после успешного
+коммита, медленный клиент не тормозит API.
+
+Rate limit
+----------
+
+Не более ``RATE_LIMIT_PER_MINUTE`` запросов в минуту с клиента (ключ — хеш
+токена, без токена — IP). Превышение → **429** с ``Retry-After`` и конвертом
+(``error_code=RATE_LIMIT_EXCEEDED``). Не считаются ``/api/health``, SSE,
+OpenAPI и CORS preflight. Выключается ``RATE_LIMIT_ENABLED=false``.
 
 Примеры curl
 ------------
@@ -211,6 +264,29 @@ dateFrom, dateTo, page, pageSize``; ``/upcoming?days=7&workshopId``; ``/overdue?
     curl -s "http://127.0.0.1:8000/api/analytics/downtime?period=week" -H "Authorization: Bearer $TOKEN"
     curl -s "http://127.0.0.1:8000/api/analytics/crews" -H "Authorization: Bearer $TOKEN"
 
+Отчёты, регистрация и SSE::
+
+    # регистрация (роль crew_member, дубль email/телефона -> 409)
+    curl -s -X POST http://127.0.0.1:8000/api/auth/register \\
+      -H "Content-Type: application/json" \\
+      -d '{"email":"petrov@pmz.ru","phone":"+79001234567","lastName":"Петров",
+           "firstName":"Пётр","password":"secret123","workshopId":1}'
+
+    # каталог отчётов
+    curl -s http://127.0.0.1:8000/api/reports -H "Authorization: Bearer $TOKEN"
+
+    # экспорт и скачивание (ссылка живёт 15 с)
+    RESP=$(curl -s -X POST http://127.0.0.1:8000/api/reports/export \\
+      -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \\
+      -d '{"reportType":"workshop-summary","params":{"dateFrom":"2026-01-01","dateTo":"2026-12-31","workshopId":1}}')
+    URL=$(echo "$RESP" | jq -r .data.url)
+    curl -s -o report.pdf "http://127.0.0.1:8000$URL"
+    sleep 16
+    curl -s "http://127.0.0.1:8000$URL"        # 410 REPORT_EXPIRED
+
+    # SSE-поток (ping раз в 15 с, события изменений)
+    curl -N "http://127.0.0.1:8000/api/dashboard/events?token=$TOKEN"
+
 Ошибки
 ------
 
@@ -220,17 +296,41 @@ dateFrom, dateTo, page, pageSize``; ``/upcoming?days=7&workshopId``; ``/overdue?
   валидацию: аварийная без причины, неверные даты, недопустимые статусы и роли);
 - 401 ``UNAUTHORIZED`` / ``INVALID_CREDENTIALS`` / ``TOKEN_EXPIRED`` / ``INVALID_TOKEN``;
 - 403 ``FORBIDDEN`` / ``USER_DISABLED`` — роль не подходит, мастер чужого цеха;
-- 404 ``NOT_FOUND`` — объект по id/номеру не найден;
+- 404 ``NOT_FOUND`` — объект, номер или токен отчёта не найден;
 - 409 ``CONFLICT`` — уникальность, FK, нарушение триггеров БД (переход статуса,
   занятость бригады, недостаток материала, отмена после начала, повторное
-  создание заявки из записи, удаление пользователя/используемых объектов);
+  создание заявки из записи, удаление пользователя/используемых объектов,
+  дубль email/телефона при регистрации);
+- 410 ``REPORT_EXPIRED`` — срок действия ссылки на отчёт истёк;
+- 429 ``RATE_LIMIT_EXCEEDED`` — превышен лимит запросов, заголовок ``Retry-After``;
 - 500 ``INTERNAL_ERROR`` — без стектрейса, стек — в лог.
 
 Сообщения 409 намеренно содержательны: триггеры БД добавляют номер заявки,
 номер занятой заявки, требуемое и доступное количество материала.
 
-Осталось (Milestone 3)
-----------------------
+Настройки (Milestone 3)
+-----------------------
 
-Отчёты PDF/XLSX с временной ссылкой, SSE (``/api/dashboard/events``), rate
-limit 429, отдельный ``docs/api/`` и ``POST /api/auth/register``.
+=============== ========= ====================================================
+Переменная      По умолч. Назначение
+=============== ========= ====================================================
+``REPORT_TTL_SECONDS``   15   жизнь ссылки на отчёт, с
+``REPORT_DIR``            —    каталог файлов (по умолчанию ``api/var/reports``)
+``SSE_HEARTBEAT_SECONDS`` 15   период ``event: ping``
+``RATE_LIMIT_ENABLED``  true   включён ли rate limit
+``RATE_LIMIT_PER_MINUTE`` 120  запросов в минуту с клиента
+=============== ========= ====================================================
+
+Тесты
+-----
+
+::
+
+    cd api
+    .venv\\Scripts\\python.exe -m pytest -q
+
+Покрыто: auth/register, RBAC, CRUD, жизненный цикл заявок, аналитика, отчёты
+(экспорт PDF/XLSX, MIME, скачивание, 410 после TTL), SSE (брокер, поток,
+heartbeat, событие создания заявки), rate limit (429 + ``Retry-After``).
+Каждый тест идёт в транзакции с откатом — seed не меняется.
+

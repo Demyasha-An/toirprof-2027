@@ -45,7 +45,19 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     log_level: str = "INFO"
+
+    # Отчёты: сколько живёт ссылка на скачивание и куда пишутся файлы.
     report_ttl_seconds: int = 15
+    report_dir: str | None = Field(
+        default=None, description="Каталог отчётов; по умолчанию api/var/reports"
+    )
+
+    # SSE: период heartbeat-комментария.
+    sse_heartbeat_seconds: float = 15.0
+
+    # Rate limit: не более N запросов в минуту с одного клиента.
+    rate_limit_enabled: bool = True
+    rate_limit_per_minute: int = 120
 
     @model_validator(mode="after")
     def _build_database_url(self) -> "Settings":
@@ -69,6 +81,13 @@ class Settings(BaseSettings):
         """Строка подключения SQLAlchemy (после валидатора всегда заполнена)."""
         assert self.database_url is not None
         return self.database_url
+
+    @property
+    def reports_path(self) -> Path:
+        """Каталог, в который складываются сгенерированные отчёты."""
+        if self.report_dir:
+            return Path(self.report_dir).expanduser().resolve()
+        return API_DIR / "var" / "reports"
 
 
 @lru_cache

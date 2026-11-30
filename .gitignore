@@ -49,6 +49,10 @@ reports/generated/
 *.pdf
 !docs/**/*.pdf
 
+# Отчёты API: генерируются на лету, живут TTL 15 секунд
+api/var/reports/*
+!api/var/reports/.gitkeep
+
 # Reference materials (read-only, not part of the deliverable)
 reference/
 

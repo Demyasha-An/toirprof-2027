@@ -8,6 +8,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
+from app.core.events import publish
 from app.models import (
     Equipment,
     EquipmentStatusHistory,
@@ -329,4 +330,14 @@ def change_status(
     equipment.updated_by = user.id
     db.commit()
     db.refresh(equipment)
+    publish(
+        "equipment.status_changed",
+        {
+            "id": equipment.id,
+            "inventoryNumber": equipment.inventory_number,
+            "name": equipment.name,
+            "status": equipment.status,
+            "workshopId": equipment.workshop_id,
+        },
+    )
     return equipment

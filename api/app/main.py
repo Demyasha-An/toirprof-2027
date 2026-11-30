@@ -14,14 +14,17 @@ from app.api.v1 import (
     analytics,
     auth,
     equipment,
+    events,
     maintenance,
     references,
+    reports,
     schedule,
     work_orders,
 )
 from app.core.config import settings
 from app.core.db import get_db
 from app.core.errors import register_exception_handlers
+from app.core.ratelimit import RateLimitMiddleware
 from app.schemas.common import Envelope
 from app.schemas.health import HealthStatus
 
@@ -46,6 +49,9 @@ app = FastAPI(
     openapi_url="/api/openapi.json",
 )
 
+# Линейка middleware: rate limit добавляется первым, CORS — последним,
+# чтобы CORS-заголовки попадали и на ответы 429.
+app.add_middleware(RateLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -63,6 +69,8 @@ app.include_router(references.router, prefix="/api")
 app.include_router(schedule.router, prefix="/api")
 app.include_router(work_orders.router, prefix="/api")
 app.include_router(analytics.router, prefix="/api")
+app.include_router(reports.router, prefix="/api")
+app.include_router(events.router, prefix="/api")
 
 
 @app.get(

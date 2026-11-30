@@ -8,6 +8,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
+from app.core.events import publish
 from app.models import (
     Crew,
     Equipment,
@@ -191,6 +192,21 @@ def _ensure_crew(db: Session, crew_id: int | None) -> None:
         raise ApiError(400, "Поле 'crewId': бригада не найдена", "VALIDATION_ERROR")
 
 
+def _publish_schedule(item: MaintenanceSchedule, action: str) -> None:
+    """Событие изменения графика ТО для Web-клиента."""
+    publish(
+        "schedule.updated",
+        {
+            "id": item.id,
+            "action": action,
+            "equipmentId": item.equipment_id,
+            "maintenanceTypeId": item.maintenance_type_id,
+            "plannedDate": item.planned_date,
+            "status": item.status,
+        },
+    )
+
+
 def create_schedule(db: Session, payload: ScheduleCreate) -> MaintenanceSchedule:
     """Создаёт запись графика."""
     _ensure_equipment(db, payload.equipment_id)
@@ -207,6 +223,7 @@ def create_schedule(db: Session, payload: ScheduleCreate) -> MaintenanceSchedule
     db.add(item)
     db.commit()
     db.refresh(item)
+    _publish_schedule(item, "created")
     return item
 
 
@@ -229,6 +246,7 @@ def update_schedule(
         setattr(item, field, value)
     db.commit()
     db.refresh(item)
+    _publish_schedule(item, "updated")
     return item
 
 
@@ -256,10 +274,11 @@ def change_status(
             "VALIDATION_ERROR",
         )
     item.status = payload.status
-    if payload.status == "Выполнено":
+    if item.status == "Выполнено":
         item.completed_date = payload.completed_date
     db.commit()
     db.refresh(item)
+    _publish_schedule(item, "status_changed")
     return item
 
 
@@ -303,4 +322,17 @@ def plan_from_schedule(
     item.status = "Назначено"
     db.commit()
     db.refresh(order)
+    _publish_schedule(item, "planned")
+    publish(
+        "work_order.created",
+        {
+            "id": order.id,
+            "number": order.number,
+            "status": order.status,
+            "orderType": order.order_type,
+            "priority": order.priority,
+            "equipmentId": order.equipment_id,
+            "workshopId": equipment.workshop_id if equipment else None,
+        },
+    )
     return order

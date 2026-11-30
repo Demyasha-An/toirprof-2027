@@ -16,6 +16,9 @@ dependencies = [
     "PyJWT",
     "bcrypt",
     "python-multipart",
+    "reportlab",
+    "openpyxl",
+    "python-dateutil",
 ]
 
 [project.optional-dependencies]

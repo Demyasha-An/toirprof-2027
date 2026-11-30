@@ -15,6 +15,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
+from app.core.events import publish
 from app.models import (
     Crew,
     Equipment,
@@ -53,6 +54,43 @@ TRANSITIONS: dict[str, tuple[str, ...]] = {
 }
 
 TERMINAL_STATUSES = ("Закрыта", "Отменена")
+
+
+def _publish_status(order: WorkOrder, from_status: str | None = None) -> None:
+    """Публикует событие смены статуса заявки (не ломает операцию при сбое)."""
+    publish(
+        "work_order.status_changed",
+        {
+            "id": order.id,
+            "number": order.number,
+            "status": order.status,
+            "fromStatus": from_status,
+            "equipmentId": order.equipment_id,
+            "crewId": order.crew_id,
+        },
+    )
+
+
+def _publish_low_stock(db: Session, material_ids: list[int]) -> None:
+    """Событие material.low_stock для позиций, ушедших в дефицит после списания."""
+    if not material_ids:
+        return
+    rows = db.execute(
+        select(Material.id, Material.sku, Material.name, Material.stock, Material.min_stock)
+        .where(Material.id.in_(material_ids))
+    ).all()
+    for material_id, sku, name, stock, min_stock in rows:
+        if stock <= min_stock:
+            publish(
+                "material.low_stock",
+                {
+                    "materialId": material_id,
+                    "sku": sku,
+                    "name": name,
+                    "stock": float(stock),
+                    "minStock": float(min_stock),
+                },
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -337,6 +375,18 @@ def create_work_order(db: Session, user: User, payload: WorkOrderCreate) -> Work
     db.flush()
     db.commit()
     db.refresh(order)
+    publish(
+        "work_order.created",
+        {
+            "id": order.id,
+            "number": order.number,
+            "status": order.status,
+            "orderType": order.order_type,
+            "priority": order.priority,
+            "equipmentId": order.equipment_id,
+            "workshopId": equipment.workshop_id,
+        },
+    )
     return order
 
 
@@ -400,11 +450,13 @@ def change_status(
             409, "Отмена запрещена: работы фактически начаты", "CONFLICT"
         )
 
+    previous = order.status
     order.status = payload.status
     if payload.status == "Закрыта":
         order.closed_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(order)
+    _publish_status(order, previous)
     return order
 
 
@@ -430,10 +482,12 @@ def assign_crew(
     order.crew_id = crew_id
     if assigned_to is not None:
         order.assigned_to = assigned_to
+    previous = order.status
     order.status = "Назначена"
     # Триггер пересечения интервалов бригад вернёт IntegrityError → 409.
     db.commit()
     db.refresh(order)
+    _publish_status(order, previous)
     return order
 
 
@@ -447,9 +501,11 @@ def start_work(db: Session, order: WorkOrder) -> WorkOrder:
             "CONFLICT",
         )
     order.actual_start = datetime.now(timezone.utc)
+    previous = order.status
     order.status = "В работе"
     db.commit()
     db.refresh(order)
+    _publish_status(order, previous)
     return order
 
 
@@ -499,6 +555,7 @@ def complete_work(
 
     order.actual_end = end
     order.completion_report = payload.completion_report.strip()
+    previous = order.status
     order.status = "Выполнена"
     if order.actual_start is not None:
         hours = (end - order.actual_start).total_seconds() / 3600.0
@@ -506,6 +563,8 @@ def complete_work(
     db.flush()
     db.commit()
     db.refresh(order)
+    _publish_status(order, previous)
+    _publish_low_stock(db, [item.material_id for item in payload.materials])
     return order
 
 
@@ -527,10 +586,12 @@ def close_work(db: Session, order: WorkOrder, payload: WorkOrderClose | None) ->
         )
     hours = (order.actual_end - order.actual_start).total_seconds() / 3600.0
     order.downtime_hours = Decimal(round(hours, 2))
+    previous = order.status
     order.status = "Закрыта"
     order.closed_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(order)
+    _publish_status(order, previous)
     return order
 
 
