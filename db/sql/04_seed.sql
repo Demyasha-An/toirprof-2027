@@ -41,7 +41,10 @@ INSERT INTO workshops (code, name) VALUES
 -- 3. Пользователи
 --
 --  Пароль во всех учётных записях тестового набора — «toirprof».
---  Хеш bcrypt фиксированный: это демонстрационные данные, а не продакшен.
+--  Хеш bcrypt фиксированный ($2b$11$, cost 11, сгенерирован
+--  bcrypt.hashpw(b"toirprof", bcrypt.gensalt(11))): это демонстрационные
+--  данные, а не продакшен. Одинаковый хеш у всех учётных записей — осознанное
+--  упрощение seed: вход работает сразу после применения скрипта.
 -- =============================================================================
 
 INSERT INTO users (email, phone, last_name, first_name, middle_name,
@@ -49,46 +52,46 @@ INSERT INTO users (email, phone, last_name, first_name, middle_name,
 VALUES
     -- Администратор и руководство
     ('admin@pmz.ru',      '+79001000001', 'Егоров',     'Александр', 'Анатольевич',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'admin'),   NULL, DATE '1972-04-18'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'admin'),   NULL, DATE '1972-04-18'),
     ('gromov@pmz.ru',     '+79001000002', 'Громов',     'Виктор',    'Валентинович',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'manager'), NULL, DATE '1969-11-02'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'manager'), NULL, DATE '1969-11-02'),
 
     -- Инженеры по ТОиР
     ('belov@pmz.ru',      '+79001000003', 'Белов',      'Игорь',     'Алексеевич',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'engineer'), NULL, DATE '1985-02-27'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'engineer'), NULL, DATE '1985-02-27'),
     ('zaytsev@pmz.ru',    '+79001000004', 'Зайцев',     'Пётр',      'Николаевич',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'engineer'), NULL, DATE '1988-07-14'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'engineer'), NULL, DATE '1988-07-14'),
 
     -- Мастера цехов: по одному на цех
     ('ivanov@pmz.ru',     '+79001000005', 'Иванов',     'Иван',      'Иванович',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'master'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'master'),
      (SELECT id FROM workshops WHERE code = 'МСЦ'), DATE '1980-03-09'),
     ('petrov@pmz.ru',     '+79001000006', 'Петров',     'Пётр',      'Петрович',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'master'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'master'),
      (SELECT id FROM workshops WHERE code = 'СТЦ'), DATE '1978-09-23'),
     ('sidorov@pmz.ru',    '+79001000007', 'Сидоров',    'Сергей',    'Сергеевич',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'master'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'master'),
      (SELECT id FROM workshops WHERE code = 'ЭТЦ'), DATE '1983-12-05'),
 
     -- Члены бригад
     ('kuznetsov@pmz.ru',  '+79001000008', 'Кузнецов',   'Андрей',    'Викторович',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1990-06-11'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1990-06-11'),
     ('morozov@pmz.ru',    '+79001000009', 'Морозов',    'Дмитрий',   'Игоревич',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1992-01-30'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1992-01-30'),
     ('volkov@pmz.ru',     '+79001000010', 'Волков',     'Максим',    'Петрович',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1987-08-19'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1987-08-19'),
     ('sokolov@pmz.ru',    '+79001000011', 'Соколов',    'Николай',   'Андреевич',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1995-05-03'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1995-05-03'),
     ('popov@pmz.ru',      '+79001000012', 'Попов',      'Алексей',   'Сергеевич',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1991-10-22'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1991-10-22'),
     ('lebedev@pmz.ru',    '+79001000013', 'Лебедев',    'Роман',     'Владимирович',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1993-04-07'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1993-04-07'),
     ('novikov@pmz.ru',    '+79001000014', 'Новиков',    'Евгений',   'Михайлович',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1989-02-14'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1989-02-14'),
     ('fedorov@pmz.ru',    '+79001000015', 'Фёдоров',    'Павел',     'Александрович',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1994-09-28'),
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1994-09-28'),
     ('orlov@pmz.ru',      '+79001000016', 'Орлов',      'Кирилл',    'Денисович',
-     '$2a$11$DEMOONLYDEMOONLYDEMOhH8vK5mQ0dJ1pQ8vXyZ3sT9wR2bN4cL6eF8g', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1996-07-16');
+     '$2b$11$.QkuVn4jfF973bJ5WNfZxOQ3RCCx2Kf8hJ.1ql8b8BRS6g.3jfn9K', (SELECT id FROM roles WHERE code = 'crew_member'), NULL, DATE '1996-07-16');
 
 -- =============================================================================
 -- 4. Виды ТОиР (6 значений из Приложения 6, раздел 4.1)

@@ -162,6 +162,34 @@ def get_equipment(db: Session, equipment_id: int) -> Equipment:
     return equipment
 
 
+def equipment_select(
+    db: Session, *, workshop_id: int | None, search: str | None
+) -> list["SelectItem"]:
+    """Лёгкий список оборудования для выпадающих списков."""
+    from app.schemas.references import SelectItem
+
+    stmt = select(Equipment).where(Equipment.status != "Выведено из эксплуатации")
+    if workshop_id is not None:
+        stmt = stmt.where(Equipment.workshop_id == workshop_id)
+    if search:
+        pattern = f"%{search.strip()}%"
+        stmt = stmt.where(
+            or_(
+                Equipment.inventory_number.ilike(pattern),
+                Equipment.name.ilike(pattern),
+            )
+        )
+    rows = db.execute(stmt.order_by(Equipment.inventory_number).limit(500)).scalars().all()
+    return [
+        SelectItem(
+            id=item.id,
+            label=f"{item.inventory_number} — {item.name}",
+            extra=item.workshop.name if item.workshop else None,
+        )
+        for item in rows
+    ]
+
+
 def _validate_dates(commission: date, start: date) -> None:
     if commission > start:
         raise ApiError(

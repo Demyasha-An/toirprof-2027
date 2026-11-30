@@ -1,0 +1,12 @@
+@startuml t6
+start
+:A;
+if (Q1?) then (да)
+  :A1;
+else (нет)
+  :A2;
+  :A3;
+endif
+:C;
+stop
+@enduml

@@ -78,6 +78,44 @@ CONSTRAINT_MESSAGES: dict[str, str] = {
     "fk_schedule_type": "Невозможно удалить: вид ТО используется в графике",
     "fk_wo_type": "Невозможно удалить: вид ТО используется в заявках",
     "fk_equipment_workshop": "Цех не найден",
+    "fk_users_role": "Роль не найдена",
+    "fk_users_workshop": "Цех не найден",
+    "fk_wo_schedule": "Запись графика для заявки не найдена",
+    "fk_wo_crew": "Бригада не найдена",
+    "fk_wo_created_by": "Пользователь-автор не найден",
+    "fk_wo_assigned_to": "Исполнитель не найден",
+    "fk_schedule_crew": "Бригада не найдена",
+    "fk_schedule_work_order": "Связанная заявка не найдена",
+    "fk_crews_workshop": "Цех не найден",
+    "fk_crew_members_crew": "Бригада не найдена",
+    "fk_crew_members_user": "Пользователь не найден",
+    "fk_wom_work_order": "Заявка не найдена",
+    "fk_wom_material": "Невозможно удалить материал: он использован в заявках",
+    "fk_materials": "Материал не найден",
+    # Уникальность справочников Milestone 2.
+    "uq_materials_sku": "Материал с таким артикулом (SKU) уже существует",
+    "uq_crews_code": "Бригада с таким кодом уже существует",
+    "uq_crew_members": "Пользователь уже входит в эту бригаду",
+    "uq_wom_order_material": "Этот материал уже списан по заявке — измените количество в существующей строке",
+    "uq_work_orders_number": "Заявка с таким номером уже существует",
+    "uq_schedule_slot": "На эту дату у оборудования уже запланирован этот вид ТО",
+    # CHECK нарушения Milestone 2.
+    "ck_schedule_status": "Недопустимый статус записи графика",
+    "ck_schedule_completed": "Статус «Выполнено» требует дату выполнения",
+    "ck_work_orders_type": "Недопустимый тип заявки; допустимы: Плановая, Аварийная, Текущая",
+    "ck_work_orders_priority": "Недопустимый приоритет; допустимы: Низкий, Средний, Высокий, Критический",
+    "ck_work_orders_status": "Недопустимый статус заявки",
+    "ck_work_orders_planned_dates": "Плановое окончание должно быть позже планового начала",
+    "ck_work_orders_actual_dates": "Фактическое окончание должно быть позже фактического начала",
+    "ck_work_orders_emergency_reason": "Для аварийной заявки обязательно указывается причина отказа",
+    "ck_wom_quantity": "Количество материала должно быть больше нуля",
+    "ck_wom_unit_price": "Цена материала не может быть отрицательной",
+    "ck_materials_stock": "Остаток не может быть отрицательным",
+    "ck_materials_min_stock": "Минимальный остаток не может быть отрицательным",
+    "ck_materials_price": "Цена не может быть отрицательной",
+    "ck_users_email_format": "Некорректный формат email",
+    "ck_users_phone_format": "Некорректный формат телефона (ожидается +7XXXXXXXXXX)",
+    "ck_work_orders_number_format": "Неверный формат номера заявки (Z-ГГГГ-NNNN)",
 }
 
 # Ограничения, при нарушении которых уместен код 409 (все UNIQUE/FK из схемы).
@@ -156,25 +194,36 @@ def _format_validation_errors(exc: RequestValidationError) -> tuple[str, dict[st
 
 
 def _integrity_error_message(exc: IntegrityError) -> tuple[int, str, str]:
-    """Разбирает IntegrityError и подбирает код/сообщение для клиента."""
+    """Разбирает IntegrityError и подбирает код/сообщение для клиента.
+
+    Приоритет: явное соответствие имени ограничения → текст БД (для триггеров
+    он уже содержит номер заявки, остаток склада, занятость бригады и т.п.).
+    """
     orig = getattr(exc, "orig", None)
     diag = getattr(orig, "diag", None)
     constraint = getattr(diag, "constraint_name", None)
-    db_message = getattr(diag, "message_primary", None) or str(orig or exc)
+    db_message = getattr(diag, "message_primary", None)
+    db_hint = getattr(diag, "message_hint", None)
     sqlstate = getattr(orig, "sqlstate", None)
 
-    if constraint and constraint in CONSTRAINT_MESSAGES:
-        message = CONSTRAINT_MESSAGES[constraint]
-    elif sqlstate == "23505":  # unique_violation
-        message = "Запись с такими данными уже существует"
-    elif sqlstate == "23503":  # foreign_key_violation
-        message = "Операция нарушает ссылочную целостность: объект используется"
-    elif sqlstate in {"23514", "23502"}:  # check / not-null violation
-        message = db_message
-    else:
-        message = db_message
+    if not db_message:
+        db_message = str(orig or exc).strip()
 
-    # Нарушение UNIQUE/FK/CHECK — это конфликт с текущим состоянием данных.
+    message = CONSTRAINT_MESSAGES.get(constraint) if constraint else None
+    if message is None:
+        if sqlstate == "23505":
+            message = "Запись с такими данными уже существует"
+        elif sqlstate == "23503":
+            message = "Операция нарушает ссылочную целостность: объект используется"
+        else:
+            message = db_message
+
+    # Подсказки триггеров БД («выберите другую бригаду», «оформите поступление»)
+    # дополняют сообщение, а не заменяют его.
+    if db_hint and message == db_message:
+        message = f"{db_message}. {db_hint}"
+
+    # Нарушение UNIQUE/FK/CHECK — конфликт с текущим состоянием данных.
     return 409, message, "CONFLICT"
 
 

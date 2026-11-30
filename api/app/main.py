@@ -10,7 +10,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.v1 import auth, equipment, maintenance
+from app.api.v1 import (
+    analytics,
+    auth,
+    equipment,
+    maintenance,
+    references,
+    schedule,
+    work_orders,
+)
 from app.core.config import settings
 from app.core.db import get_db
 from app.core.errors import register_exception_handlers
@@ -51,6 +59,10 @@ register_exception_handlers(app)
 app.include_router(auth.router, prefix="/api")
 app.include_router(equipment.router, prefix="/api")
 app.include_router(maintenance.router, prefix="/api")
+app.include_router(references.router, prefix="/api")
+app.include_router(schedule.router, prefix="/api")
+app.include_router(work_orders.router, prefix="/api")
+app.include_router(analytics.router, prefix="/api")
 
 
 @app.get(

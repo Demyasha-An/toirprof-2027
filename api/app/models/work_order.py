@@ -23,8 +23,10 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
+from app.models.crew import Crew
 from app.models.equipment import Equipment
 from app.models.maintenance_type import MaintenanceType
+from app.models.user import User
 
 
 class WorkOrder(Base):
@@ -74,6 +76,13 @@ class WorkOrder(Base):
 
     equipment: Mapped[Equipment] = relationship(back_populates="work_orders", lazy="joined")
     maintenance_type: Mapped[MaintenanceType | None] = relationship(lazy="joined")
+    crew: Mapped[Crew | None] = relationship(lazy="joined")
+    assigned_user: Mapped[User | None] = relationship(foreign_keys=[assigned_to], lazy="joined")
+    materials: Mapped[list["WorkOrderMaterial"]] = relationship(
+        back_populates="work_order",
+        cascade="all, delete-orphan",
+        order_by="WorkOrderMaterial.id",
+    )
 
 
 class WorkOrderMaterial(Base):
@@ -96,6 +105,9 @@ class WorkOrderMaterial(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+
+    work_order: Mapped["WorkOrder"] = relationship(back_populates="materials")
+    material: Mapped["Material"] = relationship(lazy="joined")
 
 
 class OperationLog(Base):

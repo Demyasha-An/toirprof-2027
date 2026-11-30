@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 from datetime import date, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
 from app.models.reference import Workshop
+
+if TYPE_CHECKING:
+    from app.models.user import User
 
 
 class Crew(Base):
@@ -51,3 +55,4 @@ class CrewMember(Base):
     )
 
     crew: Mapped[Crew] = relationship(back_populates="members")
+    user: Mapped["User"] = relationship(lazy="joined")

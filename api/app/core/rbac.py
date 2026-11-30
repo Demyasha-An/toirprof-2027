@@ -15,6 +15,16 @@ EQUIPMENT_WRITE_ROLES = ("admin", "engineer", "master")
 REFERENCE_WRITE_ROLES = ("admin", "engineer")
 READ_ROLES = ("admin", "manager", "engineer", "master", "crew_member")
 
+# Заявки: создавать может мастер/инженер/админ, назначать и закрывать — мастер
+# своего цеха и админ. завершать со списанием — мастер, инженер, админ.
+WORK_ORDER_WRITE_ROLES = ("admin", "engineer", "master")
+WORK_ORDER_CREW_ROLES = ("admin", "engineer", "master")
+WORK_ORDER_CLOSE_ROLES = ("admin", "master")
+# Справочник бригад ведёт админ; материалы — инженер/админ.
+CREW_WRITE_ROLES = ("admin",)
+MATERIAL_WRITE_ROLES = ("admin", "engineer")
+USER_ADMIN_ROLES = ("admin",)
+
 
 def require_roles(*role_codes: str) -> Callable[..., User]:
     """Фабрика зависимостей: пропускает только перечисленные роли (иначе 403)."""
@@ -52,13 +62,37 @@ def ensure_equipment_access(user: User, equipment: Equipment) -> None:
     ensure_workshop_access(user, equipment.workshop_id)
 
 
+def scope_workshop_id(user: User, requested_workshop_id: int | None) -> int | None:
+    """Возвращает эффективный фильтр по цеху с учётом роли.
+
+    Мастер видит только свой цех: запрос чужого цеха → 403, без фильтра —
+    подставляется свой. Остальные роли — без ограничения.
+    """
+    if user.role_code != "master":
+        return requested_workshop_id
+    if user.workshop_id is None:
+        raise ApiError(
+            403, "Мастеру не назначен цех — обратитесь к администратору", "FORBIDDEN"
+        )
+    if requested_workshop_id is not None and requested_workshop_id != user.workshop_id:
+        raise ApiError(403, "Доступ к данным другого цеха запрещён", "FORBIDDEN")
+    return user.workshop_id
+
+
 __all__ = [
+    "CREW_WRITE_ROLES",
     "EQUIPMENT_WRITE_ROLES",
+    "MATERIAL_WRITE_ROLES",
     "READ_ROLES",
     "REFERENCE_WRITE_ROLES",
+    "USER_ADMIN_ROLES",
+    "WORK_ORDER_CLOSE_ROLES",
+    "WORK_ORDER_CREW_ROLES",
+    "WORK_ORDER_WRITE_ROLES",
     "CurrentUser",
     "Depends",
     "ensure_equipment_access",
     "ensure_workshop_access",
     "require_roles",
+    "scope_workshop_id",
 ]

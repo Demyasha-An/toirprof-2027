@@ -25,6 +25,7 @@ from app.schemas.equipment import (
     EquipmentStatusUpdate,
     EquipmentUpdate,
 )
+from app.schemas.references import SelectItem
 from app.services import equipment as equipment_service
 
 router = APIRouter(prefix="/equipment", tags=["Equipment"])
@@ -90,6 +91,23 @@ def list_equipment(
         ),
         message="OK",
     )
+
+
+@router.get(
+    "/select",
+    response_model=Envelope[list[SelectItem]],
+    summary="Оборудование для выпадающего списка",
+    description="Лёгкий список {id, label} без списанного; мастер — только свой цех.",
+)
+def equipment_select(
+    user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+    search: Annotated[str | None, Query(max_length=100)] = None,
+) -> Envelope[list[SelectItem]]:
+    """Лёгкий список оборудования."""
+    workshop_id = user.workshop_id if user.role_code == "master" else None
+    items = equipment_service.equipment_select(db, workshop_id=workshop_id, search=search)
+    return Envelope(success=True, data=items, message="OK")
 
 
 @router.get(

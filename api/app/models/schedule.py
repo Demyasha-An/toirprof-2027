@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -10,6 +11,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base
 from app.models.equipment import Equipment
 from app.models.maintenance_type import MaintenanceType
+
+if TYPE_CHECKING:
+    from app.models.crew import Crew
 
 
 class MaintenanceSchedule(Base):
@@ -45,3 +49,4 @@ class MaintenanceSchedule(Base):
 
     equipment: Mapped[Equipment] = relationship()
     maintenance_type: Mapped[MaintenanceType] = relationship()
+    crew: Mapped["Crew | None"] = relationship(lazy="joined")
