@@ -1,0 +1,434 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Подготовка: bootstrap (первый запуск)",
+      "detail": "Создаёт .env и db/.env, поднимает PostgreSQL, применяет SQL только к пустой БД, ставит API и Web зависимости. Существующий том не пересоздаёт.",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts\\bootstrap.ps1"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Окружение: проверить Python 3.13",
+      "detail": "Проверяет интерпретатор, выбранный через Python: Select Interpreter. Нужен именно Python 3.13; молчаливого перехода на 3.15 нет.",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-c",
+        "import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 13) else f'Выберите Python 3.13 через Python: Select Interpreter; сейчас {sys.version.split()[0]}')"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/desktop"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Окружение: Desktop venv",
+      "detail": "Создаёт desktop/.venv выбранным в VS Code интерпретатором. Сначала Python: Select Interpreter → Python 3.13.",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Окружение: проверить Python 3.13"
+      ],
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-m",
+        "venv",
+        ".venv"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/desktop"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Окружение: Desktop зависимости",
+      "type": "process",
+      "command": "${workspaceFolder}/desktop/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/desktop"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Окружение: Desktop (venv + зависимости)",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Окружение: Desktop venv",
+        "Окружение: Desktop зависимости"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Окружение: API dev-зависимости",
+      "detail": "pytest и httpx для API-тестов; bootstrap ставит только базовые зависимости.",
+      "type": "process",
+      "command": "${workspaceFolder}/api/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "pip",
+        "install",
+        "-e",
+        ".[dev]"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/api"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Окружение: Web npm ci",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "npm.cmd",
+        "ci"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/web"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "API: запустить (8000)",
+      "type": "process",
+      "command": "${workspaceFolder}/api/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--reload"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/api",
+        "env": {
+          "PYTHONUTF8": "1"
+        }
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "API: проверить /api/health",
+      "type": "process",
+      "command": "${workspaceFolder}/api/.venv/Scripts/python.exe",
+      "args": [
+        "-c",
+        "import json, urllib.request; print(json.dumps(json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)), ensure_ascii=False, indent=2))"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/api"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Desktop: запустить",
+      "type": "process",
+      "command": "${workspaceFolder}/desktop/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "app.main"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/desktop",
+        "env": {
+          "TOIRPROF_API_URL": "${input:apiUrl}",
+          "TOIRPROF_IDLE_LOCK_SECONDS": "${input:idleLockSeconds}",
+          "PYTHONUTF8": "1"
+        }
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Web: dev (Vite 5173)",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "npm.cmd",
+        "run",
+        "dev"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/web"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Web: build",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "npm.cmd",
+        "run",
+        "build"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/web"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: typecheck",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "npm.cmd",
+        "run",
+        "typecheck"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/web"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: test",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "npm.cmd",
+        "run",
+        "test"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/web"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "DB: запустить существующий контейнер",
+      "detail": "docker start toirprof-postgres; SQL и seed не применяет, новый том не создаёт.",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "start",
+        "toirprof-postgres"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "DB: статус",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "inspect",
+        "--format",
+        "{{.State.Status}} / health={{.State.Health.Status}}",
+        "toirprof-postgres"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "DB: проверка 05_verify.sql",
+      "detail": "Только чтение: 05_verify.sql выполняется в транзакции с ROLLBACK.",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "exec",
+        "toirprof-postgres",
+        "psql",
+        "-X",
+        "-q",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-U",
+        "toirprof",
+        "-d",
+        "toirprof",
+        "-f",
+        "/sql/05_verify.sql"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "DB: остановить",
+      "detail": "docker stop сохраняет том toirprof-postgres-data.",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "stop",
+        "toirprof-postgres"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "DB: логи",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "logs",
+        "--tail",
+        "100",
+        "toirprof-postgres"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты: Desktop unit",
+      "type": "process",
+      "command": "${workspaceFolder}/desktop/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/desktop",
+        "env": {
+          "PYTHONUTF8": "1"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты: acceptance (ровно 5)",
+      "detail": "pytest -m acceptance: пять обязательных unit-тестов Desktop, без БД, сети и Qt-окон.",
+      "type": "process",
+      "command": "${workspaceFolder}/desktop/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "pytest",
+        "-m",
+        "acceptance",
+        "-q"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/desktop",
+        "env": {
+          "PYTHONUTF8": "1"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты: API (изолированная БД)",
+      "detail": "Запускает pytest API только с явно введённым DATABASE_URL изолированной тестовой БД. Не используйте рабочую БД.",
+      "type": "process",
+      "command": "${workspaceFolder}/api/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/api",
+        "env": {
+          "DATABASE_URL": "${input:testDatabaseUrl}",
+          "PYTHONUTF8": "1"
+        }
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Тесты: Web",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "npm.cmd",
+        "run",
+        "test"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/web"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "apiUrl",
+      "type": "promptString",
+      "description": "URL API без /api (для Desktop)",
+      "default": "http://127.0.0.1:8000"
+    },
+    {
+      "id": "idleLockSeconds",
+      "type": "promptString",
+      "description": "Автоблокировка Desktop в секундах (0 — выключить на демонстрации)",
+      "default": "15"
+    },
+    {
+      "id": "testDatabaseUrl",
+      "type": "promptString",
+      "description": "DATABASE_URL ИЗОЛИРОВАННОЙ тестовой БД, не рабочей (секрет; в лог не выводится)",
+      "password": true
+    }
+  ]
+}

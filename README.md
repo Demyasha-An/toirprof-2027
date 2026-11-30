@@ -15,22 +15,40 @@
 
 Подробности — в [PLAN.md](PLAN.md).
 
+## Запуск из VS Code
+
+В репозитории есть `.vscode/launch.json` и `.vscode/tasks.json`: API, Desktop,
+Web и PostgreSQL запускаются из `Run and Debug` / `Terminal → Run Task…` без
+ручного ввода PowerShell-команд. Нужны только расширения **Python**
+(`ms-python.python`) и **Python Debugger** (`ms-python.debugpy`).
+
+Кратко: откройте корень репозитория → `Ctrl+Shift+P → Python: Select Interpreter`
+→ выберите Python 3.13 → `Подготовка: bootstrap (первый запуск)` →
+`Окружение: Desktop (venv + зависимости)` (если `desktop/.venv` ещё нет) →
+`Окружение: API dev-зависимости` (bootstrap не ставит extra `dev` для pytest) →
+`API: FastAPI (debug, .env)` → `Desktop: PySide6 (debug)` →
+`Web: dev (Vite 5173)`.
+
+Подробная инструкция, порты, переменные окружения, безопасный demo seed,
+автоблокировка Desktop и правила запуска тестов:
+[docs/guides/РАБОТА-В-VSCODE.md](docs/guides/РАБОТА-В-VSCODE.md).
+
 ## Быстрый старт (чистый клон)
 
-Минимум: Docker Desktop, Python 3.11+ (API/desktop/диаграммы), Node.js 20+ (web).
+Минимум: Docker Desktop, Python 3.11+ для API (проверено на 3.13), Python 3.13
+для Desktop, Node.js 20+ для Web.
 
 ### 1. Настройки и база данных
 
 ```powershell
-Copy-Item .env.example .env
-# при желании отредактируйте POSTGRES_PASSWORD и JWT_SECRET
 powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
 ```
 
-`bootstrap.ps1` — идемпотентный:
+`bootstrap.ps1` — идемпотентный. Он сам создаёт `.env` из `.env.example` и
+заменяет плейсхолдеры `POSTGRES_PASSWORD`/`JWT_SECRET` случайными значениями
+(для уже существующей БД берёт пароль из контейнера), поэтому вручную копировать
+шаблон с непустым `DATABASE_URL` не нужно. Далее:
 
-- создаёт `.env` из `.env.example`; плейсхолдеры `POSTGRES_PASSWORD`/`JWT_SECRET`
-  заменяет случайными значениями (для уже существующей БД берёт пароль из контейнера);
 - синхронизирует `db/.env` с корневым `.env` (его читает API);
 - поднимает PostgreSQL через `docker compose --env-file .env -f db/compose.yaml up -d`;
 - применяет `01_schema.sql` … `04_seed.sql` **только к пустой базе**, затем прогоняет
@@ -113,15 +131,18 @@ powershell -ExecutionPolicy Bypass -File scripts/verify_all.ps1 `
 - [PLAN.md](PLAN.md) — полный план, балльная карта, приоритеты, дорожная карта.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — архитектура и соглашения.
 - [db/README.md](db/README.md) — пакет БД.
-- [docs/guides/](docs/guides/) — развёртывание и руководство пользователя.
+- [docs/guides/](docs/guides/) — развёртывание, руководство пользователя,
+  тестирование и [работа в VS Code](docs/guides/РАБОТА-В-VSCODE.md).
 
 ## Текущее состояние
 
 Основные артефакты БД, API, Desktop, Web и документации реализованы в рабочей
 копии. Проверки на изолированных средах: SQL 54/54; API 151 тест; Desktop 112
 тестов (включая отдельную приёмочную группу 5/5); Web 24 теста, typecheck и
-production build. Это результаты разработки, не выставленные баллы. Перед сдачей
-обязательны фиксация всех исходников в Git и полный прогон из чистого клона.
+production build. Чистый клон уже проверен этим же набором проверок; это
+результаты разработки, а не выставленные баллы. Перед сдачей остаётся
+зафиксировать изменения в Git; повторный прогон `scripts/verify_all.ps1` нужен
+только после новых правок.
 
 Приёмочный скрипт `scripts/verify_all.ps1` возвращает `PASS`/`FAIL`/`NOT RUN`;
 пропуски не считаются успехом. Тесты API запускаются только при явном указании

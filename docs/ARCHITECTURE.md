@@ -62,8 +62,9 @@ api/app/
 - `GET /api/auth/me` → профиль: ФИО, роль, цех, бригада.
 - Заголовок: `Authorization: Bearer <token>`.
 - Пароли: bcrypt, в БД — `password_hash`.
-- Роли: `admin`, `engineer`, `master`, `crew_member`, `manager`.
-- Мастер видит только свой цех; инженер — справочники и аналитику; админ — всё; член бригады — свои заявки; руководитель — только чтение и отчёты.
+- Роли: `admin`, `manager`, `engineer`, `master`, `crew_member`.
+- Области демонстрационных ролей приведены в [руководстве API](../api/README.md): администратор — полный доступ; руководитель — чтение и отчёты; инженер — справочники, заявки и аналитика; мастер — свой цех; член бригады — назначенные ему заявки.
+- Проверки доступа реализованы в API и дополнительно ограничивают мастера цехом, а члена бригады — назначенной заявкой. Точные правила операций смотрите в `api/CONTRACT.md`.
 - Ошибки: 401 — нет/просрочен токен, 403 — нет прав.
 
 ## 4. Формат ответа
@@ -101,7 +102,7 @@ api/app/
 
 ## 6. Реал-тайм (Web)
 
-- API отдаёт `GET /api/events` (SSE).
+- API отдаёт `GET /api/dashboard/events` (SSE).
 - События: `work_order.created`, `work_order.status_changed`, `equipment.status_changed`, `schedule.updated`, `material.low_stock`.
 - Web подписывается, инвалидирует кэш TanStack Query, показывает toast.
 - Переподключение: 1 → 2 → 5 → 10 → 30 с, индикатор статуса.
@@ -138,15 +139,10 @@ api/app/
 
 ## 10. Развёртывание
 
-```
-docker compose up -d
-```
-
-- `db` — PostgreSQL 17, volume, init-скрипты.
-- `api` — FastAPI, зависит от `db`, healthcheck.
-- `web` — nginx со собранным SPA, проксирует `/api` на `api`.
-
-Desktop поставляется отдельно: PyInstaller one-folder + инструкция.
+Локальная демонстрация запускает PostgreSQL через `db/compose.yaml`; API и Web
+запускаются отдельными процессами из IDE. В репозитории нет общего Compose для
+API/Web и нет production-сборки Web в nginx. Desktop — отдельное PySide6
+приложение, которое обращается к API по HTTP.
 
 ## 11. Тестирование
 

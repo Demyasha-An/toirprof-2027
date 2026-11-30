@@ -42,6 +42,12 @@ tmp/
 # IDE
 .idea/
 .vscode/
+# Отслеживаем только конфигурации запуска/задач/рекомендации, не локальные настройки
+!.vscode/
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
 *.swp
 
 # OS

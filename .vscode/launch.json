@@ -1,0 +1,96 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API: FastAPI (debug, .env)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "app.main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000"
+      ],
+      "cwd": "${workspaceFolder}/api",
+      "python": "${workspaceFolder}/api/.venv/Scripts/python.exe",
+      "env": {
+        "PYTHONUTF8": "1"
+      },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "API: FastAPI (debug, тестовая БД)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "app.main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000"
+      ],
+      "cwd": "${workspaceFolder}/api",
+      "python": "${workspaceFolder}/api/.venv/Scripts/python.exe",
+      "env": {
+        "DATABASE_URL": "${input:isolatedDatabaseUrl}",
+        "PYTHONUTF8": "1"
+      },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Desktop: PySide6 (debug)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "app.main",
+      "cwd": "${workspaceFolder}/desktop",
+      "python": "${workspaceFolder}/desktop/.venv/Scripts/python.exe",
+      "env": {
+        "TOIRPROF_API_URL": "${input:apiUrl}",
+        "TOIRPROF_IDLE_LOCK_SECONDS": "${input:idleLockSeconds}",
+        "PYTHONUTF8": "1"
+      },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Desktop: PySide6 (демо, без автоблокировки)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "app.main",
+      "cwd": "${workspaceFolder}/desktop",
+      "python": "${workspaceFolder}/desktop/.venv/Scripts/python.exe",
+      "env": {
+        "TOIRPROF_API_URL": "${input:apiUrl}",
+        "TOIRPROF_IDLE_LOCK_SECONDS": "0",
+        "PYTHONUTF8": "1"
+      },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ],
+  "inputs": [
+    {
+      "id": "apiUrl",
+      "type": "promptString",
+      "description": "URL API без /api (для Desktop)",
+      "default": "http://127.0.0.1:8000"
+    },
+    {
+      "id": "idleLockSeconds",
+      "type": "promptString",
+      "description": "Автоблокировка Desktop в секундах (0 — выключить)",
+      "default": "15"
+    },
+    {
+      "id": "isolatedDatabaseUrl",
+      "type": "promptString",
+      "description": "DATABASE_URL ИЗОЛИРОВАННОЙ тестовой БД, не рабочей (секрет)",
+      "password": true
+    }
+  ]
+}

@@ -11,6 +11,8 @@
 | [api/README.md](api/README.md) | краткое руководство по API и примеры curl |
 | [api/openapi.json](api/openapi.json) | машинный контракт OpenAPI |
 | [guides/РАЗВЁРТЫВАНИЕ.md](guides/РАЗВЁРТЫВАНИЕ.md) | установка с нуля, Docker, проблемы |
+| [guides/РАБОТА-В-VSCODE.md](guides/РАБОТА-В-VSCODE.md) | запуск API, Desktop, Web и БД из VS Code без ручных PowerShell-команд |
+| [guides/МАРШРУТ-ПО-КОДУ.md](guides/МАРШРУТ-ПО-КОДУ.md) | карта исходников и сквозной пример для объяснения преподавателю |
 | [guides/РУКОВОДСТВО-ПОЛЬЗОВАТЕЛЯ.md](guides/РУКОВОДСТВО-ПОЛЬЗОВАТЕЛЯ.md) | роли, экраны, сценарии |
 | [guides/ТЕСТИРОВАНИЕ.md](guides/ТЕСТИРОВАНИЕ.md) | стратегия, 5 unit-тестов, чек-листы, дефекты |
 | [presentation/ПРЕЗЕНТАЦИЯ.md](presentation/ПРЕЗЕНТАЦИЯ.md) | слайды, демо на 7 минут, ответы экспертам |
