@@ -1,24 +1,27 @@
 # ТОиР-Проф 2027 — контракт REST API
 
 > Источник истины: живая схема `GET /api/openapi.json`, снятая с запущенного
-> `app.main:app` (FastAPI / Pydantic 2) на момент **завершения Milestone 2**,
-> и реальные проверки через запущенный API. Всё, что помечено
-> **ПЛАНИРУЕТСЯ**, отсутствует в коде сейчас (Milestone 3).
+> `app.main:app` (FastAPI / Pydantic 2) на момент **завершения Milestone 3**,
+> и реальные проверки через запущенный API. Схема также выложена в
+> `docs/api/openapi.json` (та же, что отдаёт живой сервер).
 >
 > Обозначения статусов:
 > - **готово** — эндпоинт реально отвечает на запущенном API (проверено и/или
->   покрыт тестом; на Milestone 2 зелёных тестов **103**).
+>   покрыт тестом). На Milestone 3 собрано и проходит **131 тест**.
 > - **ПЛАНИРУЕТСЯ** — описан в референсе `reference/06-Референс/api/openapi.yaml`
 >   и/или `PLAN.md`, но в коде отсутствует.
 
-## Состояние на Milestone 2
+## Состояние на Milestone 3
 
-- Реализовано: **46 путей**, **66 операций** (метод+путь).
-- Папки роутеров: `app/api/v1/{auth,equipment,maintenance,references,schedule,work_orders,analytics}.py`.
-- Тесты: `tests/` — 103 passed.
-- Не реализовано (Milestone 3): отчёты PDF/XLSX с временной ссылкой, SSE
-  `/api/dashboard/events`, rate limit → `429`, `POST /api/auth/register`,
-  внешняя документация `docs/api/`.
+- Реализовано: **51 путь**, **71 операция** (метод+путь).
+- Сверх Milestone 2 добавлены: отчёты PDF/XLSX с временной ссылкой
+  (`/api/reports*`), SSE-поток (`/api/dashboard/events`), rate limit → `429`,
+  самостоятельная регистрация `POST /api/auth/register`.
+- Тесты: `tests/` — **131 passed** (в т.ч. `test_reports`, `test_events`,
+  `test_ratelimit`, `test_register`).
+- Публичная схема: `docs/api/openapi.json` (51 путь / 71 операция).
+- Функциональных пробелов P0/P1 не осталось; см. §6 (только P2 и ограничения
+  реализации: один воркер, состояние лимитера/отчётов/SSE — в памяти процесса).
 
 Условные обозначения типов: `str`, `int`, `bool`, `float`/`number`,
 `date` (`YYYY-MM-DD`), `datetime` (`ISO 8601`), `T | null` — nullable,
@@ -34,15 +37,21 @@
 | Префикс API | `/api` (все бизнес-эндпоинты) |
 | Формат | JSON (`application/json; charset=utf-8`), ключи в **camelCase** |
 | Swagger UI | `/api/docs` |
-| OpenAPI JSON | `/api/openapi.json` |
+| OpenAPI JSON | `/api/openapi.json` (копия — `docs/api/openapi.json`) |
 | Версия API | `0.1.0` (`APP_VERSION` в `app/main.py`) |
 | CORS | `CORS_ORIGINS` по умолчанию `http://localhost:5173,http://127.0.0.1:5173`; `allow_credentials=true`, все методы, все заголовки |
+| Rate limit | `RATE_LIMIT_ENABLED` (default **true**), `RATE_LIMIT_PER_MINUTE` (default **120**); окно 60 с на клиента; превышение → `429` + `Retry-After` |
+| Отчёты | `REPORT_TTL_SECONDS` (default **15 с**), каталог файлов `api/var/reports` (`REPORT_DIR`) |
+| SSE | `SSE_HEARTBEAT_SECONDS` (default **15 с**) |
 
 > **Важно про `openapi.json`.** Официальные ответы FastAPI в файле помечены как
 > `422 HTTPValidationError`, но **фактически** любая ошибка валидации запроса
 > перехватывается обработчиком и отдаётся как **400 `VALIDATION_ERROR`** в
-> конверте (см. §3). Схема `HTTPValidationError` в `openapi.json` — артефакт
-> генерации; клиентам читать тело по §3, а не по 422.
+> конверте (см. §3). Схема `HTTPValidationError` — артефакт генерации; клиентам
+> читать тело по §3.
+>
+> **`429` в `openapi.json` отсутствует** (это middleware, а не ответ роута) —
+> обрабатывать по §3 на любом эндпоинте. `410` объявлен только у отчётов.
 
 ---
 
@@ -52,9 +61,11 @@
 ```
 Authorization: Bearer <accessToken>
 ```
-- Все эндпоинты, кроме `POST /api/auth/login` и `GET /api/health`, требуют токен.
+- Все эндпоинты, кроме `GET /api/health`, `POST /api/auth/login`,
+  `POST /api/auth/register` и `GET /api/reports/download/{token}`,
+  требуют токен. SSE-поток принимает токен также в `?token=`.
 - Токен — JWT, алгоритм **HS256**, передаётся как есть после `Bearer `.
-- Неверный/просроченный/отсутствующий токен → **401** (см. коды в §3).
+- Неверный/просроченный/отсутствующий токен → **401** (см. §3).
 
 ### JWT payload (для справки; клиенту парсить не обязательно)
 `{ sub: "<id>", email, role: "<code>", workshop_id: int|null, iat, exp }`
@@ -64,6 +75,12 @@ Authorization: Bearer <accessToken>
 - `JWT_TTL_MINUTES` (по умолчанию **480 мин**) → в ответе `expiresIn` в **секундах**
   (`480 * 60 = 28800`). Проверено: `expiresIn = 28800`.
 - Обновления токена (refresh) **нет**. Продление — только повторный `POST /api/auth/login`.
+
+### Регистрация
+- `POST /api/auth/register` — без токена; роль всегда **`crew_member`**,
+  учётная запись активна; возвращает `UserMe` (токен **не** выдаётся — после
+  регистрации нужен обычный `/login`).
+- Дубль email/телефона → 409; неверный формат email/телефона/короткий пароль → 400.
 
 ### Что делать при 401
 1. Любой `401` (`UNAUTHORIZED` / `INVALID_TOKEN` / `TOKEN_EXPIRED` / `INVALID_CREDENTIALS`):
@@ -90,9 +107,11 @@ Authorization: Bearer <accessToken>
 
 - При успехе: `success=true`, `error_code=null`.
 - При ошибке: `success=false`, `error_code` — код из §3, `data` обычно `null`
-  (у `VALIDATION_ERROR` — объект с полями ошибки, у `CONFLICT` перехода
-  статуса — объект с `fromStatus`/`toStatus`/`allowed`).
-- Тип `Envelope<T>` в схеме (`schemas/common.py`), обёртка над любым DTO.
+  (у `VALIDATION_ERROR` — объект с полями ошибки; у `CONFLICT` перехода
+  статуса заявки — `{fromStatus,toStatus,allowed}`; у `429` — `{retryAfter}`).
+- `GET /api/reports/download/{token}` при успехе отдаёт **не** конверт, а сам
+  файл (`FileResponse`); ошибки — в конверте.
+- `GET /api/dashboard/events` отдаёт **SSE-поток**, не конверт.
 
 ### `Page<T>` (постраничная выдача, лежит в `data`)
 | Поле | Тип | Обяз. | Описание |
@@ -115,44 +134,52 @@ Authorization: Bearer <accessToken>
 ## 3. Коды ошибок
 
 Все ошибки — в том же конверте. Таблица `error_code`, которые реально
-встречаются в `app/core/errors.py`, `rbac.py`, `security.py`, роутерах и триггерах БД:
+встречаются в `app/core/errors.py`, `ratelimit.py`, `rbac.py`, `security.py`,
+роутерах, сервисах отчётов и триггерах БД:
 
 | HTTP | `error_code` | Когда | `data` |
 |---:|---|---|---|
-| 400 | `VALIDATION_ERROR` | не пройдена валидация тела/query/path; бизнес-валидация: недопустимый `status`/`priority`/`orderType` в фильтре, аварийная заявка без `failureReason`, `quantity ≤ 0` в поступлении, несуществующий `crewId`/`role`/`workshopId`, `dateTo < dateFrom`, дата выполнения для «Выполнено» | `{field, errors:[{field,message}]}` |
+| 400 | `VALIDATION_ERROR` | не пройдена валидация тела/query/path; бизнес-валидация: недопустимый `status`/`priority`/`orderType` в фильтре, аварийная заявка без `failureReason`, `quantity ≤ 0` в поступлении, несуществующий `crewId`/`role`/`workshopId`, `dateTo < dateFrom`, дата выполнения для «Выполнено», неизвестный `reportType`, период отчёта > 5 лет | `{field, errors:[{field,message}]}` |
 | 401 | `UNAUTHORIZED` | нет токена / пользователь из токена не найден | `null` |
 | 401 | `INVALID_CREDENTIALS` | неверный email/пароль при логине | `null` |
 | 401 | `TOKEN_EXPIRED` | срок JWT истёк | `null` |
 | 401 | `INVALID_TOKEN` | токен битый / нет `sub` / неверная подпись | `null` |
 | 403 | `FORBIDDEN` | роль не та; мастер чужого цеха; у мастера нет цеха | `null` |
 | 403 | `USER_DISABLED` | `is_active=false` | `null` |
-| 404 | `NOT_FOUND` | объект по id не найден: оборудование, вид ТО, материал, бригада, пользователь, запись графика, заявка, заявка по номеру | `null` |
+| 404 | `NOT_FOUND` | объект по id не найден: оборудование, вид ТО, материал, бригада, пользователь, запись графика, заявка, заявка по номеру, **неизвестный токен отчёта** | `null` |
 | 404 | `HTTP_404` | роут не найден (fallback Starlette) | `null` |
 | 405 | `HTTP_405` | метод не поддерживается на пути | `null` |
-| 409 | `CONFLICT` | UNIQUE/FK/CHECK БД; бизнес-конфликты (см. ниже) | `null` (у перехода статуса заявки — `{fromStatus,toStatus,allowed}`) |
+| 409 | `CONFLICT` | UNIQUE/FK/CHECK БД; бизнес-конфликты (см. ниже); **дубль email/телефона при регистрации** | `null` (у перехода статуса заявки — `{fromStatus,toStatus,allowed}`) |
+| 410 | `REPORT_EXPIRED` | истёк `REPORT_TTL_SECONDS` ссылки отчёта или файл недоступен — сформируйте заново | `null` |
+| 429 | `RATE_LIMIT_EXCEEDED` | превышен лимит `RATE_LIMIT_PER_MINUTE` (заголовок `Retry-After` — секунды до сброса окна) | `{retryAfter: int}` |
 | 500 | `INTERNAL_ERROR` | непредвиденная ошибка (без стектрейса клиенту) | `null` |
+| 500 | `CONFIGURATION_ERROR` | редкий случай: в справочнике нет роли `crew_member` при регистрации | `null` |
 
 **409 `CONFLICT` реально возникает на:**
-- дубль `inventoryNumber` / `code` вида ТО / `sku` материала / `code` бригады / `email`/`phone` пользователя;
+- дубль `inventoryNumber` / `code` вида ТО / `sku` материала / `code` бригады / `email`/`phone` пользователя (в т.ч. при регистрации);
 - удаление с зависимостями: оборудование с заявками/графиком, вид ТО с графиком/заявками, материал с списаниями, бригада с заявками;
-- деактивация вида ТО (`isActive=false`) при активном графике; деактивация бригады при назначенных заявках;
-- дубль слота в графике (`uq_schedule_slot`), повторная `plan` из одной записи;
+- деактивация вида ТО при активном графике; деактивация бригады при назначенных заявках;
+- дубль слота в графике, повторная `plan` из одной записи;
 - удаление записи графика, из которой создана заявка; перепланирование выполненной записи;
-- переход статуса заявки вне матрицы; отмена заявки после фактического начала; завершение/закрытие не из положенного статуса;
-- недостаток материала на складе при списании (с указанием материала и остатка);
-- пересечение интервалов бригады при назначении;
+- переход статуса заявки вне матрицы; отмена после фактического начала; завершение/закрытие не из положенного статуса;
+- недостаток материала при списании; пересечение интервалов бригады;
 - деактивация собственной учётной записи;
 - **`DELETE /api/users/{id}` — всегда 409** (физическое удаление запрещено).
 
+**Rate limit (`429`)** — middleware, поэтому может прийти на **любой** путь,
+кроме исключённых: `/api/health`, `/api/dashboard/events`, `/api/openapi.json`,
+`/api/docs`, `/favicon.ico` и всех `OPTIONS` (CORS preflight). Клиент
+определяется по `Authorization` (хэш токена), иначе по IP (`X-Forwarded-For`,
+затем адрес сокета).
+
 > Fallback для любых `StarletteHTTPException`: `error_code = "HTTP_<status>"`
-> (например `HTTP_404`, `HTTP_405`). Эндпоинтов с **`410`** и **`429`** сейчас
-> нет — см. §6.
+> (например `HTTP_404`, `HTTP_405`).
 
 ### Примеры тел (реальные ответы)
 
-**400 VALIDATION_ERROR** (недостаёт полей при создании оборудования):
+**400 VALIDATION_ERROR** (неизвестный тип отчёта):
 ```json
-{"success":false,"data":{"field":"inventoryNumber","errors":[{"field":"inventoryNumber","message":"обязательное поле"},{"field":"workshopId","message":"обязательное поле"}]},"message":"Поле 'inventoryNumber': обязательное поле","error_code":"VALIDATION_ERROR"}
+{"success":false,"data":null,"message":"Поле 'reportType': неизвестный тип отчёта. Допустимые: workshop-summary, downtime, work-orders, materials","error_code":"VALIDATION_ERROR"}
 ```
 
 **400 VALIDATION_ERROR** (аварийная заявка без причины):
@@ -165,34 +192,35 @@ Authorization: Bearer <accessToken>
 {"success":false,"data":null,"message":"Неверный email или пароль","error_code":"INVALID_CREDENTIALS"}
 ```
 
-**403 FORBIDDEN** (мастер чужого цеха):
-```json
-{"success":false,"data":null,"message":"Доступ к оборудованию другого цеха запрещён","error_code":"FORBIDDEN"}
-```
-
 **409 CONFLICT** (недопустимый переход статуса заявки):
 ```json
 {"success":false,"data":{"fromStatus":"Создана","toStatus":"Выполнена","allowed":["Назначена","Отменена"]},"message":"Переход «Создана» → «Выполнена» недопустим. Допустимые: Назначена, Отменена","error_code":"CONFLICT"}
 ```
 
-**404 NOT_FOUND**:
+**404 NOT_FOUND** (неизвестный токен отчёта):
 ```json
-{"success":false,"data":null,"message":"Оборудование не найдено","error_code":"NOT_FOUND"}
+{"success":false,"data":null,"message":"Ссылка на отчёт недействительна или файл уже удалён","error_code":"NOT_FOUND"}
 ```
 
-**405 HTTP_405**:
+**410 REPORT_EXPIRED** (ссылка отчёта просрочена):
 ```json
-{"success":false,"data":null,"message":"Method Not Allowed","error_code":"HTTP_405"}
+{"success":false,"data":null,"message":"Срок действия ссылки истёк (TTL 15 с). Сформируйте отчёт заново","error_code":"REPORT_EXPIRED"}
+```
+
+**429 RATE_LIMIT_EXCEEDED** (с заголовком `Retry-After: 60`):
+```json
+{"success":false,"data":{"retryAfter":60},"message":"Слишком много запросов: не более 120 в минуту. Повторите через 60 с","error_code":"RATE_LIMIT_EXCEEDED"}
 ```
 
 > Обработка 400 в клиентах: подсветить поля из `data.errors[].field` и показать
-> `data.errors[].message`. `message` — общее сообщение (первая ошибка).
+> `data.errors[].message`. При `429` — подождать `Retry-After` (или
+> `data.retryAfter`) секунд и повторить; в UI — мягкое уведомление.
 
 ---
 
 ## 4. Таблица эндпоинтов (реально работающие)
 
-Всего **66 операций** на **46 путях** (снято из живого `openapi.json`).
+Всего **71 операция** на **51 пути** (снято из живого `openapi.json`).
 
 Легенда ролей: `—` = без токена; `any` = любой авторизованный (`READ_ROLES`);
 `admin/engineer/master` = запись оборудования/заявок (`EQUIPMENT_WRITE_ROLES`,
@@ -207,54 +235,55 @@ Authorization: Bearer <accessToken>
 |--:|---|---|---|---|---|---|:--:|
 | 1 | GET | `/api/health` | health-check + БД | — | 200 `Envelope<HealthStatus>` | — | готово |
 | 2 | POST | `/api/auth/login` | вход, выдача JWT | — | 200 `Envelope<TokenResponse>` | 400, 401 `INVALID_CREDENTIALS`, 403 `USER_DISABLED` | готово |
-| 3 | GET | `/api/auth/me` | профиль текущего | any | 200 `Envelope<UserMe>` | 401, 403 `USER_DISABLED` | готово |
+| 3 | POST | `/api/auth/register` | саморегистрация (`crew_member`) | — | **201** `Envelope<UserMe>` | 400, 409, 500 `CONFIGURATION_ERROR` | готово |
+| 4 | GET | `/api/auth/me` | профиль текущего | any | 200 `Envelope<UserMe>` | 401, 403 `USER_DISABLED` | готово |
 
 ### 4.2 Оборудование и виды ТО
 
 | # | Метод | Путь | Назначение | Роль | Успех | Ошибки | Статус |
 |--:|---|---|---|---|---|---|:--:|
-| 4 | GET | `/api/equipment` | список + фильтры + пагинация | any; `master@ws` | 200 `Envelope<Page<EquipmentShort>>` | 400, 401, 403 | готово |
-| 5 | GET | `/api/equipment/select` | краткий список `{id,label}` | any; `master@ws` | 200 `Envelope<SelectItem[]>` | 401, 403 | готово |
-| 6 | GET | `/api/equipment/{id}` | карточка + история + заявки | any; `master@ws` | 200 `Envelope<EquipmentDetail>` | 401, 403, 404 | готово |
-| 7 | POST | `/api/equipment` | создание оборудования | admin/engineer/master (`master@ws`) | **201** `Envelope<EquipmentDetail>` | 400, 401, 403, 409 | готово |
-| 8 | PUT | `/api/equipment/{id}` | частичное обновление | admin/engineer/master (`master@ws`) | 200 `Envelope<EquipmentDetail>` | 400, 401, 403, 404, 409 | готово |
-| 9 | DELETE | `/api/equipment/{id}` | удаление | admin/engineer/master (`master@ws`) | 200 `Envelope<null>` | 401, 403, 404, 409 | готово |
-| 10 | PATCH | `/api/equipment/{id}/status` | смена статуса | admin/engineer/master (`master@ws`) | 200 `Envelope<EquipmentDetail>` | 400, 401, 403, 404, 409 | готово |
-| 11 | GET | `/api/maintenance-types` | справочник видов ТО | any | 200 `Envelope<MaintenanceTypeOut[]>` | 401 | готово |
-| 12 | POST | `/api/maintenance-types` | создание вида ТО | admin/engineer | **201** `Envelope<MaintenanceTypeOut>` | 400, 401, 403, 409 | готово |
-| 13 | PUT | `/api/maintenance-types/{id}` | изменение | admin/engineer | 200 `Envelope<MaintenanceTypeOut>` | 400, 401, 403, 404, 409 | готово |
-| 14 | DELETE | `/api/maintenance-types/{id}` | удаление | admin/engineer | 200 `Envelope<null>` | 401, 403, 404, 409 | готово |
+| 5 | GET | `/api/equipment` | список + фильтры + пагинация | any; `master@ws` | 200 `Envelope<Page<EquipmentShort>>` | 400, 401, 403 | готово |
+| 6 | GET | `/api/equipment/select` | краткий список `{id,label}` | any; `master@ws` | 200 `Envelope<SelectItem[]>` | 401, 403 | готово |
+| 7 | GET | `/api/equipment/{id}` | карточка + история + заявки | any; `master@ws` | 200 `Envelope<EquipmentDetail>` | 401, 403, 404 | готово |
+| 8 | POST | `/api/equipment` | создание оборудования | admin/engineer/master (`master@ws`) | **201** `Envelope<EquipmentDetail>` | 400, 401, 403, 409 | готово |
+| 9 | PUT | `/api/equipment/{id}` | частичное обновление | admin/engineer/master (`master@ws`) | 200 `Envelope<EquipmentDetail>` | 400, 401, 403, 404, 409 | готово |
+| 10 | DELETE | `/api/equipment/{id}` | удаление | admin/engineer/master (`master@ws`) | 200 `Envelope<null>` | 401, 403, 404, 409 | готово |
+| 11 | PATCH | `/api/equipment/{id}/status` | смена статуса | admin/engineer/master (`master@ws`) | 200 `Envelope<EquipmentDetail>` | 400, 401, 403, 404, 409 | готово |
+| 12 | GET | `/api/maintenance-types` | справочник видов ТО | any | 200 `Envelope<MaintenanceTypeOut[]>` | 401 | готово |
+| 13 | POST | `/api/maintenance-types` | создание вида ТО | admin/engineer | **201** `Envelope<MaintenanceTypeOut>` | 400, 401, 403, 409 | готово |
+| 14 | PUT | `/api/maintenance-types/{id}` | изменение | admin/engineer | 200 `Envelope<MaintenanceTypeOut>` | 400, 401, 403, 404, 409 | готово |
+| 15 | DELETE | `/api/maintenance-types/{id}` | удаление | admin/engineer | 200 `Envelope<null>` | 401, 403, 404, 409 | готово |
 
 ### 4.3 Справочники: цеха, роли, материалы, бригады, пользователи
 
 | # | Метод | Путь | Назначение | Роль | Успех | Ошибки | Статус |
 |--:|---|---|---|---|---|---|:--:|
-| 15 | GET | `/api/workshops` | справочник цехов | any | 200 `Envelope<WorkshopOut[]>` | 401 | готово |
-| 16 | GET | `/api/roles` | справочник ролей | any | 200 `Envelope<RoleOut[]>` | 401 | готово |
-| 17 | GET | `/api/materials` | материалы + фильтры + пагинация | any | 200 `Envelope<Page<MaterialOut>>` | 400, 401 | готово |
-| 18 | GET | `/api/materials/select` | краткий список `{id,label}` | any | 200 `Envelope<SelectItem[]>` | 401 | готово |
-| 19 | GET | `/api/materials/shortages` | дефицит (`stock ≤ minStock`) | any | 200 `Envelope<MaterialShortageOut[]>` | 401 | готово |
-| 20 | GET | `/api/materials/{id}` | карточка материала | any | 200 `Envelope<MaterialOut>` | 401, 404 | готово |
-| 21 | POST | `/api/materials` | создание материала | admin/engineer | **201** `Envelope<MaterialOut>` | 400, 401, 403, 409 | готово |
-| 22 | PUT | `/api/materials/{id}` | изменение (не остаток) | admin/engineer | 200 `Envelope<MaterialOut>` | 400, 401, 403, 404 | готово |
-| 23 | DELETE | `/api/materials/{id}` | удаление | admin/engineer | 200 `Envelope<null>` | 401, 403, 404, 409 | готово |
-| 24 | POST | `/api/materials/{id}/receipt` | приход на склад | admin/engineer | 200 `Envelope<MaterialOut>` | 400 (`quantity≤0`), 401, 403, 404 | готово |
-| 25 | GET | `/api/crews` | бригады + фильтры + пагинация | any; `master@ws` | 200 `Envelope<Page<CrewShortOut>>` | 400, 401, 403 | готово |
-| 26 | GET | `/api/crews/select` | краткий список | any; `master@ws` | 200 `Envelope<SelectItem[]>` | 401, 403 | готово |
-| 27 | GET | `/api/crews/{id}` | карточка бригады (состав, загрузка) | any; `master@ws` | 200 `Envelope<CrewDetail>` | 401, 403, 404 | готово |
-| 28 | POST | `/api/crews` | создание бригады | admin | **201** `Envelope<CrewDetail>` | 400, 401, 403, 409 | готово |
-| 29 | PUT | `/api/crews/{id}` | изменение / деактивация | admin | 200 `Envelope<CrewDetail>` | 400, 401, 403, 404, 409 | готово |
-| 30 | DELETE | `/api/crews/{id}` | удаление | admin | 200 `Envelope<null>` | 401, 403, 404, 409 | готово |
-| 31 | POST | `/api/crews/{id}/members` | добавить члена (`{userId}`) | admin | 200 `Envelope<CrewMemberOut[]>` | 400, 401, 403, 404, 409 | готово |
-| 32 | POST | `/api/crews/{id}/members/{userId}` | добавить члена (в пути) | admin | 200 `Envelope<CrewMemberOut[]>` | 401, 403, 404, 409 | готово |
-| 33 | DELETE | `/api/crews/{id}/members/{userId}` | убрать члена | admin | 200 `Envelope<CrewMemberOut[]>` | 401, 403, 404 | готово |
-| 34 | GET | `/api/users` | пользователи + фильтры | admin | 200 `Envelope<Page<UserOut>>` | 400, 401, 403 | готово |
-| 35 | GET | `/api/users/select` | краткий список | any | 200 `Envelope<SelectItem[]>` | 401 | готово |
-| 36 | GET | `/api/users/{id}` | карточка | admin | 200 `Envelope<UserOut>` | 401, 403, 404 | готово |
-| 37 | POST | `/api/users` | создание | admin | **201** `Envelope<UserOut>` | 400, 401, 403, 409 | готово |
-| 38 | PUT | `/api/users/{id}` | изменение | admin | 200 `Envelope<UserOut>` | 400, 401, 403, 404, 409 | готово |
-| 39 | PATCH | `/api/users/{id}/active` | деактивация/активация | admin | 200 `Envelope<UserOut>` | 400, 401, 403, 404, 409 | готово |
-| 40 | DELETE | `/api/users/{id}` | **запрещено** (всегда 409) | admin | — | **409** `CONFLICT` | готово |
+| 16 | GET | `/api/workshops` | справочник цехов | any | 200 `Envelope<WorkshopOut[]>` | 401 | готово |
+| 17 | GET | `/api/roles` | справочник ролей | any | 200 `Envelope<RoleOut[]>` | 401 | готово |
+| 18 | GET | `/api/materials` | материалы + фильтры + пагинация | any | 200 `Envelope<Page<MaterialOut>>` | 400, 401 | готово |
+| 19 | GET | `/api/materials/select` | краткий список `{id,label}` | any | 200 `Envelope<SelectItem[]>` | 401 | готово |
+| 20 | GET | `/api/materials/shortages` | дефицит (`stock ≤ minStock`) | any | 200 `Envelope<MaterialShortageOut[]>` | 401 | готово |
+| 21 | GET | `/api/materials/{id}` | карточка материала | any | 200 `Envelope<MaterialOut>` | 401, 404 | готово |
+| 22 | POST | `/api/materials` | создание материала | admin/engineer | **201** `Envelope<MaterialOut>` | 400, 401, 403, 409 | готово |
+| 23 | PUT | `/api/materials/{id}` | изменение (не остаток) | admin/engineer | 200 `Envelope<MaterialOut>` | 400, 401, 403, 404 | готово |
+| 24 | DELETE | `/api/materials/{id}` | удаление | admin/engineer | 200 `Envelope<null>` | 401, 403, 404, 409 | готово |
+| 25 | POST | `/api/materials/{id}/receipt` | приход на склад | admin/engineer | 200 `Envelope<MaterialOut>` | 400 (`quantity≤0`), 401, 403, 404 | готово |
+| 26 | GET | `/api/crews` | бригады + фильтры + пагинация | any; `master@ws` | 200 `Envelope<Page<CrewShortOut>>` | 400, 401, 403 | готово |
+| 27 | GET | `/api/crews/select` | краткий список | any; `master@ws` | 200 `Envelope<SelectItem[]>` | 401, 403 | готово |
+| 28 | GET | `/api/crews/{id}` | карточка бригады (состав, загрузка) | any; `master@ws` | 200 `Envelope<CrewDetail>` | 401, 403, 404 | готово |
+| 29 | POST | `/api/crews` | создание бригады | admin | **201** `Envelope<CrewDetail>` | 400, 401, 403, 409 | готово |
+| 30 | PUT | `/api/crews/{id}` | изменение / деактивация | admin | 200 `Envelope<CrewDetail>` | 400, 401, 403, 404, 409 | готово |
+| 31 | DELETE | `/api/crews/{id}` | удаление | admin | 200 `Envelope<null>` | 401, 403, 404, 409 | готово |
+| 32 | POST | `/api/crews/{id}/members` | добавить члена (`{userId}`) | admin | 200 `Envelope<CrewMemberOut[]>` | 400, 401, 403, 404, 409 | готово |
+| 33 | POST | `/api/crews/{id}/members/{userId}` | добавить члена (в пути) | admin | 200 `Envelope<CrewMemberOut[]>` | 401, 403, 404, 409 | готово |
+| 34 | DELETE | `/api/crews/{id}/members/{userId}` | убрать члена | admin | 200 `Envelope<CrewMemberOut[]>` | 401, 403, 404 | готово |
+| 35 | GET | `/api/users` | пользователи + фильтры | admin | 200 `Envelope<Page<UserOut>>` | 400, 401, 403 | готово |
+| 36 | GET | `/api/users/select` | краткий список | any | 200 `Envelope<SelectItem[]>` | 401 | готово |
+| 37 | GET | `/api/users/{id}` | карточка | admin | 200 `Envelope<UserOut>` | 401, 403, 404 | готово |
+| 38 | POST | `/api/users` | создание | admin | **201** `Envelope<UserOut>` | 400, 401, 403, 409 | готово |
+| 39 | PUT | `/api/users/{id}` | изменение | admin | 200 `Envelope<UserOut>` | 400, 401, 403, 404, 409 | готово |
+| 40 | PATCH | `/api/users/{id}/active` | деактивация/активация | admin | 200 `Envelope<UserOut>` | 400, 401, 403, 404, 409 | готово |
+| 41 | DELETE | `/api/users/{id}` | **запрещено** (всегда 409) | admin | — | **409** `CONFLICT` | готово |
 
 > `DELETE /api/users/{id}` в схеме объявлен с `status_code=409`: физическое
 > удаление запрещено, использовать `PATCH /api/users/{id}/active`.
@@ -263,47 +292,57 @@ Authorization: Bearer <accessToken>
 
 | # | Метод | Путь | Назначение | Роль | Успех | Ошибки | Статус |
 |--:|---|---|---|---|---|---|:--:|
-| 41 | GET | `/api/maintenance-schedule` | список + фильтры + пагинация | any; `master@ws` | 200 `Envelope<Page<ScheduleOut>>` | 400, 401, 403 | готово |
-| 42 | GET | `/api/maintenance-schedule/upcoming` | ближайшие N дней | any; `master@ws` | 200 `Envelope<ScheduleOut[]>` | 401, 403 | готово |
-| 43 | GET | `/api/maintenance-schedule/overdue` | просроченные | any; `master@ws` | 200 `Envelope<ScheduleOut[]>` | 401, 403 | готово |
-| 44 | GET | `/api/maintenance-schedule/{id}` | карточка записи | any; `master@ws` | 200 `Envelope<ScheduleOut>` | 401, 403, 404 | готово |
-| 45 | POST | `/api/maintenance-schedule` | создание записи | admin/engineer/master (`master@ws`) | **201** `Envelope<ScheduleOut>` | 400, 401, 403, 409 (дубль слота) | готово |
-| 46 | PUT | `/api/maintenance-schedule/{id}` | изменение | admin/engineer/master (`master@ws`) | 200 `Envelope<ScheduleOut>` | 400, 401, 403, 404, 409 (выполненная) | готово |
-| 47 | DELETE | `/api/maintenance-schedule/{id}` | удаление | admin/engineer/master (`master@ws`) | 200 `Envelope<null>` | 401, 403, 404, 409 (создана заявка) | готово |
-| 48 | PATCH | `/api/maintenance-schedule/{id}/status` | смена статуса | admin/engineer/master (`master@ws`) | 200 `Envelope<ScheduleOut>` | 400 («Выполнено» без `completedDate`), 401, 403, 404 | готово |
-| 49 | POST | `/api/maintenance-schedule/{id}/plan` | создать заявку из записи | admin/engineer/master (`master@ws`) | **201** `Envelope<WorkOrderDetail>` | 401, 403, 404, 409 (повтор / «Выполнено»/«Отменено») | готово |
+| 42 | GET | `/api/maintenance-schedule` | список + фильтры + пагинация | any; `master@ws` | 200 `Envelope<Page<ScheduleOut>>` | 400, 401, 403 | готово |
+| 43 | GET | `/api/maintenance-schedule/upcoming` | ближайшие N дней | any; `master@ws` | 200 `Envelope<ScheduleOut[]>` | 401, 403 | готово |
+| 44 | GET | `/api/maintenance-schedule/overdue` | просроченные | any; `master@ws` | 200 `Envelope<ScheduleOut[]>` | 401, 403 | готово |
+| 45 | GET | `/api/maintenance-schedule/{id}` | карточка записи | any; `master@ws` | 200 `Envelope<ScheduleOut>` | 401, 403, 404 | готово |
+| 46 | POST | `/api/maintenance-schedule` | создание записи | admin/engineer/master (`master@ws`) | **201** `Envelope<ScheduleOut>` | 400, 401, 403, 409 (дубль слота) | готово |
+| 47 | PUT | `/api/maintenance-schedule/{id}` | изменение | admin/engineer/master (`master@ws`) | 200 `Envelope<ScheduleOut>` | 400, 401, 403, 404, 409 (выполненная) | готово |
+| 48 | DELETE | `/api/maintenance-schedule/{id}` | удаление | admin/engineer/master (`master@ws`) | 200 `Envelope<null>` | 401, 403, 404, 409 (создана заявка) | готово |
+| 49 | PATCH | `/api/maintenance-schedule/{id}/status` | смена статуса | admin/engineer/master (`master@ws`) | 200 `Envelope<ScheduleOut>` | 400 («Выполнено» без `completedDate`), 401, 403, 404 | готово |
+| 50 | POST | `/api/maintenance-schedule/{id}/plan` | создать заявку из записи | admin/engineer/master (`master@ws`) | **201** `Envelope<WorkOrderDetail>` | 401, 403, 404, 409 (повтор / «Выполнено»/«Отменено») | готово |
 
 ### 4.5 Заявки
 
 | # | Метод | Путь | Назначение | Роль | Успех | Ошибки | Статус |
 |--:|---|---|---|---|---|---|:--:|
-| 50 | GET | `/api/work-orders` | список + фильтры + сортировка + пагинация | any; `master@ws` | 200 `Envelope<Page<WorkOrderListOut>>` | 400, 401, 403 | готово |
-| 51 | GET | `/api/work-orders/select` | краткий список | any | 200 `Envelope<SelectItem[]>` | 401 | готово |
-| 52 | GET | `/api/work-orders/by-number/{number}` | по номеру `Z-ГГГГ-NNNN` | any; `master@ws` | 200 `Envelope<WorkOrderDetail>` | 401, 403, 404 | готово |
-| 53 | GET | `/api/work-orders/{id}` | карточка + материалы + таймлайн | any; `master@ws` | 200 `Envelope<WorkOrderDetail>` | 401, 403, 404 | готово |
-| 54 | POST | `/api/work-orders` | создание (автономер) | admin/engineer/master (`master@ws`) | **201** `Envelope<WorkOrderDetail>` | 400 (аварийная без причины), 401, 403, 409 | готово |
-| 55 | PUT | `/api/work-orders/{id}` | изменение (не терминальная) | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400, 401, 403, 404, 409 | готово |
-| 56 | PATCH | `/api/work-orders/{id}/status` | переход по матрице | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400, 401, 403, 404, 409 (недопустимый переход) | готово |
-| 57 | POST | `/api/work-orders/{id}/crew` | назначить бригаду | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400 (`crewId`), 401, 403, 404, 409 (пересечение/неактивна) | готово |
-| 58 | POST | `/api/work-orders/{id}/start` | старт работ | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 401, 403, 404, 409 | готово |
-| 59 | POST | `/api/work-orders/{id}/complete` | завершение + списание | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400 (даты/материал), 401, 403, 404, 409 (недостаток) | готово |
-| 60 | POST | `/api/work-orders/{id}/close` | закрытие | **admin/master** (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 401, 403, 404, 409 | готово |
-| 61 | GET | `/api/work-orders/{id}/materials` | списания материалов | any; `master@ws` | 200 `Envelope<WorkOrderMaterialOut[]>` | 401, 403, 404 | готово |
-| 62 | GET | `/api/work-orders/{id}/cost` | стоимость материалов | any; `master@ws` | 200 `Envelope<WorkOrderCost>` | 401, 403, 404 | готово |
+| 51 | GET | `/api/work-orders` | список + фильтры + сортировка + пагинация | any; `master@ws` | 200 `Envelope<Page<WorkOrderListOut>>` | 400, 401, 403 | готово |
+| 52 | GET | `/api/work-orders/select` | краткий список | any | 200 `Envelope<SelectItem[]>` | 401 | готово |
+| 53 | GET | `/api/work-orders/by-number/{number}` | по номеру `Z-ГГГГ-NNNN` | any; `master@ws` | 200 `Envelope<WorkOrderDetail>` | 401, 403, 404 | готово |
+| 54 | GET | `/api/work-orders/{id}` | карточка + материалы + таймлайн | any; `master@ws` | 200 `Envelope<WorkOrderDetail>` | 401, 403, 404 | готово |
+| 55 | POST | `/api/work-orders` | создание (автономер) | admin/engineer/master (`master@ws`) | **201** `Envelope<WorkOrderDetail>` | 400 (аварийная без причины), 401, 403, 409 | готово |
+| 56 | PUT | `/api/work-orders/{id}` | изменение (не терминальная) | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400, 401, 403, 404, 409 | готово |
+| 57 | PATCH | `/api/work-orders/{id}/status` | переход по матрице | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400, 401, 403, 404, 409 (недопустимый переход) | готово |
+| 58 | POST | `/api/work-orders/{id}/crew` | назначить бригаду | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400 (`crewId`), 401, 403, 404, 409 (пересечение/неактивна) | готово |
+| 59 | POST | `/api/work-orders/{id}/start` | старт работ | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 401, 403, 404, 409 | готово |
+| 60 | POST | `/api/work-orders/{id}/complete` | завершение + списание | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400 (даты/материал), 401, 403, 404, 409 (недостаток) | готово |
+| 61 | POST | `/api/work-orders/{id}/close` | закрытие | **admin/master** (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 401, 403, 404, 409 | готово |
+| 62 | GET | `/api/work-orders/{id}/materials` | списания материалов | any; `master@ws` | 200 `Envelope<WorkOrderMaterialOut[]>` | 401, 403, 404 | готово |
+| 63 | GET | `/api/work-orders/{id}/cost` | стоимость материалов | any; `master@ws` | 200 `Envelope<WorkOrderCost>` | 401, 403, 404 | готово |
 
 ### 4.6 Аналитика и дашборд
 
 | # | Метод | Путь | Назначение | Роль | Успех | Ошибки | Статус |
 |--:|---|---|---|---|---|---|:--:|
-| 63 | GET | `/api/dashboard/summary` | KPI + срезы | any; `master@ws` | 200 `Envelope<DashboardSummary>` | 400 (даты), 401, 403 | готово |
-| 64 | GET | `/api/analytics` | распределения + тренд | any; `master@ws` | 200 `Envelope<AnalyticsReport>` | 400 (даты/period), 401, 403 | готово |
-| 65 | GET | `/api/analytics/downtime` | динамика простоев + топ-5 | any; `master@ws` | 200 `Envelope<DowntimeReport>` | 400, 401, 403 | готово |
-| 66 | GET | `/api/analytics/crews` | рейтинг бригад | any | 200 `Envelope<CrewRatingReport>` | 400, 401, 403 | готово |
+| 64 | GET | `/api/dashboard/summary` | KPI + срезы | any; `master@ws` | 200 `Envelope<DashboardSummary>` | 400 (даты), 401, 403 | готово |
+| 65 | GET | `/api/analytics` | распределения + тренд | any; `master@ws` | 200 `Envelope<AnalyticsReport>` | 400 (даты/period), 401, 403 | готово |
+| 66 | GET | `/api/analytics/downtime` | динамика простоев + топ-5 | any; `master@ws` | 200 `Envelope<DowntimeReport>` | 400, 401, 403 | готово |
+| 67 | GET | `/api/analytics/crews` | рейтинг бригад | any | 200 `Envelope<CrewRatingReport>` | 400, 401, 403 | готово |
 
-> Всего операций в таблицах §4.1–4.6 — **66** (нумерация сквозная 1–66,
-> `GET /api/health` — №1).
+### 4.7 Отчёты и реал-тайм
 
-### 4.7 Детали параметров запросов
+| # | Метод | Путь | Назначение | Роль | Успех | Ошибки | Статус |
+|--:|---|---|---|---|---|---|:--:|
+| 68 | GET | `/api/reports` | каталог типов отчётов | any | 200 `Envelope<ReportTypeOut[]>` | 401 | готово |
+| 69 | POST | `/api/reports/export` | сформировать отчёт, вернуть ссылку | any; `master@ws` | 200 `Envelope<ReportLinkOut>` | 400 (тип/период/цех), 401, 403 | готово |
+| 70 | GET | `/api/reports/download/{token}` | скачать файл по временной ссылке | **—** (токен = право доступа) | 200 файл (`FileResponse`) | 404 (неизвестный токен), 410 (TTL истёк) | готово |
+| 71 | GET | `/api/dashboard/events` | SSE-поток событий | any (Bearer или `?token=`) | 200 `text/event-stream` | 401 | готово |
+
+> **`POST /api/reports/export` синхронный**: файл генерируется в рамках запроса,
+> ответ — всегда `200` с `url`/`token`/`expiresAt`; `410` в схеме экспорта
+> объявлен для полноты, фактически возникает только при скачивании.
+
+### 4.8 Детали параметров запросов
 
 **GET `/api/equipment`** (query, все необязательные):
 
@@ -372,6 +411,14 @@ Authorization: Bearer <accessToken>
 `/analytics/downtime` — `period` ∈ `day|week|month` (default `day` и `week`
 соответственно; иное → 400).
 
+**GET `/api/reports/download/{token}`**: `token` — path, `minLength 8`,
+`maxLength 64`. Без авторизации: токен сам по себе является правом доступа.
+
+**GET `/api/dashboard/events`**: `token` (str|null) — JWT для браузерного
+`EventSource`; альтернатива — заголовок `Authorization: Bearer`.
+Заголовки ответа: `Cache-Control: no-cache`, `Connection: keep-alive`,
+`X-Accel-Buffering: no`. Поток исключён из rate limit.
+
 ---
 
 ## 5. Модели данных (DTO)
@@ -389,6 +436,7 @@ Authorization: Bearer <accessToken>
 
 ### 5.2 `LoginRequest`
 `email` (str, 3..120) *, `password` (str, 1..200) *.
+> Регистрация — отдельная схема `RegisterRequest`, см. §5.17.
 
 ### 5.3 `TokenResponse`
 | Поле | Тип | Обяз. |
@@ -398,7 +446,7 @@ Authorization: Bearer <accessToken>
 | `expiresIn` | int | * |
 | `user` | `UserMe` | * |
 
-### 5.4 `UserMe` (профиль; `/auth/me` и `user` в `TokenResponse`)
+### 5.4 `UserMe` (профиль; `/auth/me`, `/auth/register`, `user` в `TokenResponse`)
 | Поле | Тип | Обяз. |
 |---|---|:--:|
 | `id` | int | * |
@@ -618,52 +666,118 @@ Authorization: Bearer <accessToken>
 `inTime*`, `averageCompletionHours*`, `totalDowntimeHours*`,
 `totalMaterialCost*`, `rating*`).
 
+### 5.17 `RegisterRequest` (тело `POST /api/auth/register`)
+| Поле | Тип | Обяз. | Ограничения |
+|---|---|:--:|---|
+| `email` | str | * | 5..120, формат `name@domain.tld` |
+| `phone` | str | * | формат `+7XXXXXXXXXX` (`^\+7\d{10}$`) |
+| `lastName` | str | * | 1..60 |
+| `firstName` | str | * | 1..60 |
+| `middleName` | str\|null | | ≤60 |
+| `password` | str | * | 6..200 |
+| `workshopId` | int\|null | | `>0` |
+
+Роль всегда `crew_member`, `isActive=true`. Ответ — `201 Envelope<UserMe>`.
+
+### 5.18 Отчёты
+`ReportParamOut`: `name:str*`, `type:str*` (`string`\|`date`\|`integer`),
+`required:bool` (default false), `description:str|null`.
+
+`ReportTypeOut`: `code:str*`, `title:str*`, `description:str*`,
+`format:str*` (`pdf`\|`xlsx`), `contentType:str*`, `params: ReportParamOut[]`.
+
+Каталог типов (реальный ответ `GET /api/reports`):
+
+| `code` | `title` | `format` | `contentType` |
+|---|---|---|---|
+| `workshop-summary` | Сводка по цеху | `pdf` | `application/pdf` |
+| `downtime` | Простои оборудования | `pdf` | `application/pdf` |
+| `work-orders` | Реестр заявок | `xlsx` | `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` |
+| `materials` | Расход материалов | `xlsx` | то же |
+
+У всех типов параметры: `dateFrom` (date*, начало), `dateTo` (date*, окончание),
+`workshopId` (integer, необязателен; мастеру подставляется его цех).
+
+`ReportExportParams`: `dateFrom:date*`, `dateTo:date*`, `workshopId:int|null`.
+`ReportExportRequest`: `reportType:str*`, `params:ReportExportParams*`.
+
+`ReportLinkOut`:
+| Поле | Тип | Обяз. | Прим. |
+|---|---|:--:|---|
+| `url` | str | * | относительный путь `/api/reports/download/{token}` |
+| `token` | str | * | 32-символьный hex (UUID) |
+| `expiresAt` | datetime | * | момент истечения (UTC) |
+| `fileName` | str | * | напр. `workshop-summary_2026-01-01_2026-12-01.pdf` |
+| `contentType` | str | * | MIME файла |
+| `sizeBytes` | int | (default 0) | размер файла |
+| `ttlSeconds` | int | * | время жизни ссылки (15 по умолчанию) |
+
+### 5.19 SSE: формат кадров и события
+Поток `text/event-stream`. Первый кадр — комментарий `: connected`. Каждые
+`SSE_HEARTBEAT_SECONDS` (15 с) — `event: ping`. Полезные события — с полем
+`event:` и одной строкой `data:` (JSON):
+
+```
+: connected
+
+event: ping
+data: {"timestamp":"2026-12-01T00:00:00+00:00"}
+
+event: work_order.created
+data: {"event":"work_order.created","timestamp":"...","data":{...}}
+```
+
+Общая обёртка `data` любого события: `{ event: str, timestamp: ISO8601, data: {…} }`.
+Поля `data.data` по типам:
+
+| Событие | Поля `data.data` |
+|---|---|
+| `work_order.created` | `id`, `number`, `status`, `orderType`, `priority`, `equipmentId`, `workshopId` |
+| `work_order.status_changed` | `id`, `number`, `status`, `fromStatus`, `equipmentId`, `crewId` |
+| `equipment.status_changed` | `id`, `inventoryNumber`, `name`, `status`, `workshopId` |
+| `schedule.updated` | `id`, `action`, `equipmentId`, `maintenanceTypeId`, `plannedDate`, `status` |
+| `material.low_stock` | `materialId`, `sku`, `name`, `stock`, `minStock` |
+
+Клиент: при получении события инвалидирует соответствующий кэш/список.
+Переподключение — `1 → 2 → 5 → 10 → 30 с`; токен в `?token=` (EventSource не
+умеет заголовки), при истечении JWT — переоткрытие с новым токеном.
+
 ---
 
-## 6. Что осталось (Milestone 3)
+## 6. Что осталось
 
-Реализовано всё, что помечалось «ПЛАНИРУЕТСЯ» в Milestone-2-редакции этого
-файла, **кроме** перечисленного ниже. Источник: `PLAN.md` §6–§7 и референс
-`reference/06-Референс/api/openapi.yaml`.
+Функциональные пункты P0/P1 **закрыты** (отчёты, SSE, rate limit, регистрация
+реализованы). Остались только P2-документация и ограничения реализации.
 
-### 6.1 Отчёты PDF/XLSX + временная ссылка — ПЛАНИРУЕТСЯ
-| Метод | Путь | Назначение |
-|---|---|---|
-| POST | `/api/reports` | `{reportType, params}` → `{url, expiresAt}` (ссылка 15 с) |
-| GET | `/api/reports/download/{token}` | скачать PDF/XLSX по временной ссылке |
+### 6.1 Документация — ПЛАНИРУЕТСЯ (P2)
+- `docs/api/openapi.json` — **добавлен** (актуальная схема, 51 путь / 71 операция).
+- `docs/api/README.md` — **отсутствует**, хотя `README.md` на него ссылается:
+  нужна краткая внешняя документация (curl-примеры, сценарии, схемы потоков).
 
-Файл живёт `REPORT_TTL_SECONDS` (**15 с**), по истечении — `410 Gone`
-(в референсе заявлен `404`; семантику зафиксировать при реализации).
-Типы отчётов — PDF (ReportLab), XLSX (openpyxl). Слой `api/app/reports/` отсутствует.
+### 6.2 Ограничения реализации (не пробелы функционала)
+- **Один воркер.** Хранилище токенов отчётов, файлы (`api/var/reports`), лимитер
+  и SSE-брокер — в памяти/на диске **одного процесса**. При запуске с несколькими
+  воркерами (`--workers N`): ссылка на отчёт, выданная одним воркером, может не
+  найтись на другом (404); rate limit считается отдельно на воркер; SSE-события
+  доставляются только подписчикам того же воркера. Для кластера нужен общий
+  storage (Redis/NFS) — P2.
+- **Отчёты.** Генерация синхронная (`POST /export` → 200); файлы чистятся при
+  следующем экспорте и по TTL при скачивании; `url` относительный — клиент
+  добавляет базовый адрес.
+- **Rate limit** — middleware, поэтому **не отражён в `openapi.json`**; состояние
+  в памяти на процесс; ключ — хэш Bearer-токена, иначе IP (`X-Forwarded-For`).
+- **SSE** — события не персистятся (нет истории/`Last-Event-ID`); медленный
+  клиент теряет старые кадры (очередь на 200 сообщений); токен в `?token=`
+  может попадать в логи прокси — учитывать при эксплуатации.
+- **`410` у экспорта** объявлен в схеме для полноты, но фактически возникает
+  только на `GET /reports/download/{token}`.
 
-### 6.2 SSE / реал-тайм — ПЛАНИРУЕТСЯ
-- `GET /api/dashboard/events` (`text/event-stream`) — нет в коде.
-- Ожидаемые события: `work_order.created`, `work_order.status_changed`,
-  `equipment.status_changed`, `schedule.updated`, `material.low_stock`,
-  ping — `dashboard.ping`. Переподключение клиента: `1 → 2 → 5 → 10 → 30 с`.
-- **Обходной путь сейчас:** poll `GET /api/dashboard/summary` (например, раз в 60 с).
-
-### 6.3 Rate limit `429` — ПЛАНИРУЕТСЯ
-В референсе каждый эндпоинт декларирует `429` «Превышен предел частоты запросов».
-В коде лимитера **нет** — ни один текущий эндпоинт реально не отдаёт `429`.
-Клиентам обрабатывать `429` на будущее, но сейчас его не будет.
-
-### 6.4 Регистрация пользователя — ПЛАНИРУЕТСЯ
-`POST /api/auth/register` есть в референсе, в коде отсутствует. Управление
-пользователями — через админский CRUD `/api/users` (`POST`, `PUT`, `PATCH /active`).
-
-### 6.5 Внешняя документация — ПЛАНИРУЕТСЯ
-Папка `docs/api/` (краткая внешняя документация с curl-примерами и сценариями,
-Г.3) отсутствует; текущий `CONTRACT.md` — внутренний контракт.
-
-### 6.6 Закрытые вопросы прежней редакции
-- `GET /api/equipment/select`, `/api/work-orders/select`, `/api/materials/select`,
-  `/api/crews/select`, `/api/users/select` — **реализованы**.
-- `GET /api/workshops`, `/api/roles` — **реализованы**.
-- Сортировка `/api/work-orders` по `createdAt|number|priority|status|plannedStart`
-  — **реализована**; у `/api/equipment` сортировка по-прежнему фиксированная
-  (`inventoryNumber`), произвольная — не поддерживается.
-- `int`-идентификаторы (в референсе местами `uuid`) — итоговая схема **`int`**.
+### 6.3 Закрытые вопросы прежних редакций
+- Отчёты PDF/XLSX + временная ссылка — **реализованы** (`/api/reports*`).
+- SSE `/api/dashboard/events` — **реализован** (события + ping).
+- Rate limit `429` + `Retry-After` — **реализован** (middleware).
+- `POST /api/auth/register` — **реализован** (роль `crew_member`).
+- `*/select`, `/workshops`, `/roles`, сортировка заявок, `int`-идентификаторы — закрыты ранее.
 
 ---
 
@@ -674,49 +788,45 @@ Authorization: Bearer <accessToken>
 | Экран | Нужные эндпоинты | Сейчас есть | Чего не хватает |
 |---|---|---|---|
 | **Авторизация** | `POST /api/auth/login`, `GET /api/auth/me` | ✅ | — (refresh не нужен, локальное хранение токена) |
-| **Дашборд** | `GET /api/dashboard/summary` | ✅ | SSE нет → poll раз в 60 с (§6.2) |
+| **Дашборд** | `GET /api/dashboard/summary`, `GET /api/dashboard/events` | ✅ | — |
 | **Оборудование** | `/api/equipment*` (+`/select`, `/status`), `GET /api/maintenance-types`, `GET /api/workshops` | ✅ | — |
 | **График ТО** | `/api/maintenance-schedule*` (`/upcoming`, `/overdue`, `/{id}/plan`, `/{id}/status`), `GET /api/maintenance-types`, `GET /api/crews` | ✅ | — |
 | **Заявки** | `/api/work-orders*` (список, карточка, create, `/{id}/status`, `/crew`, `/start`, `/complete`, `/close`, `/materials`, `/cost`, `/by-number`) | ✅ | — |
 | **Материалы** | `/api/materials*`, `/shortages`, `/{id}/receipt`, `/select` | ✅ | — |
 | **Бригады** | `/api/crews*`, `/members`, `/select` | ✅ | — |
-| **Отчёты** | `POST /api/reports`, `GET /api/reports/download/{token}` | ❌ | **(ПЛАНИРУЕТСЯ)** §6.1 |
-| **Уведомления** | SSE `/api/dashboard/events` | ❌ | **(ПЛАНИРУЕТСЯ)** §6.2; пока poll `/dashboard/summary` |
-| **Настройки** | `GET /api/auth/me`, `GET/POST/PUT /api/users*`, `PATCH /{id}/active` | ✅ (CRUD пользователей — admin) | саморегистрация `POST /auth/register` — нет и не требуется |
+| **Отчёты** | `GET /api/reports`, `POST /api/reports/export`, `GET /api/reports/download/{token}` | ✅ | — |
+| **Уведомления** | SSE `GET /api/dashboard/events` | ✅ | — (либо poll `/dashboard/summary`) |
+| **Настройки** | `GET /api/auth/me`, `/api/users*` (+ `/active`), `POST /api/auth/register` | ✅ | — |
 
 ### 7.2 Web (React + TS) — экраны из `PLAN.md` Phase 5
 
 | Экран | Нужные эндпоинты | Сейчас есть | Чего не хватает |
 |---|---|---|---|
-| **Логин** | `POST /api/auth/login`, `GET /api/auth/me` | ✅ | — |
-| **Дашборд** | `GET /api/dashboard/summary` (+ `/events` SSE) | ✅ (summary) | **SSE (ПЛАНИРУЕТСЯ)** §6.2 |
-| **Аналитика** | `GET /api/analytics`, `/analytics/downtime`, `/analytics/crews` | ✅ | экспорт PNG/CSV/PDF — клиентская задача; PDF-отчёты §6.1 |
+| **Логин / регистрация** | `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me` | ✅ | — |
+| **Дашборд** | `GET /api/dashboard/summary`, `GET /api/dashboard/events` (SSE) | ✅ | — |
+| **Аналитика** | `GET /api/analytics`, `/analytics/downtime`, `/analytics/crews` | ✅ | экспорт PNG/CSV — клиентская задача |
 | **Заявки** | `/api/work-orders*` | ✅ | — |
 | **Оборудование** | `/api/equipment*`, `/api/maintenance-types`, `/api/workshops` | ✅ | — |
 | **График ТО** | `/api/maintenance-schedule*` | ✅ | — |
 | **Справочники** | `/api/maintenance-types`, `/api/materials*`, `/api/crews*`, `/api/workshops`, `/api/roles`, `/api/users*` | ✅ | — |
-| **Отчёты** | `/api/reports*` | ❌ | **(ПЛАНИРУЕТСЯ)** §6.1 |
+| **Отчёты** | `/api/reports*` | ✅ | — |
 | **Пользователи** | `/api/users*` (+ `/active`, `/select`) | ✅ | — |
 
 ---
 
 ## 8. Пробелы (что нужно клиентам, но API не отдаёт)
 
-Приоритет по `PLAN.md` §7: **P0** — без этого нет зачёта, **P1** — до 90+,
-**P2** — косметика. Ниже — **только реально отсутствующее**.
+Функциональных пробелов P0/P1 нет. Остались P2-пункты и эксплуатационные
+ограничения (см. §6).
 
-| # | Пробел | Приоритет | Затрагивает | Опорная модель/таблица |
+| # | Пробел | Приоритет | Затрагивает | Комментарий |
 |--:|---|---|---|---|
-| 1 | **Отчёты** PDF/XLSX с временной ссылкой 15 с (`POST /api/reports`, `GET /api/reports/download/{token}`; `410` по TTL) | **P1** | Desktop «Отчёты», Web «Отчёты» | слой `api/app/reports/` |
-| 2 | **SSE** `/api/dashboard/events` + события изменений | **P1** | Desktop «Уведомления», Web «Дашборд» | `core/events.py` (нет) |
-| 3 | **429 (rate limit)** — в референсе заявлен на всех путях | **P1** | оба клиента (обработка) | middleware лимитера (нет) |
-| 4 | **`POST /api/auth/register`** — саморегистрация (есть в референсе) | **P2** | Web «Логин» (если нужна) | `users` |
-| 5 | **Документ `docs/api/`** (Г.3) — внешняя документация рядом с контрактом | **P2** | зачёт/сдача | — |
+| 1 | **`docs/api/README.md`** — внешнее руководство (curl-примеры, сценарии) | **P2** | сдача/зачёт | `docs/api/openapi.json` уже есть; README ссылается на отсутствующий файл |
+| 2 | **Мультиворкерная устойчивость** отчётов/лимитера/SSE | **P2** | прод-развёртывание | общий storage (Redis/NFS) для токенов/файлов/счётчиков/событий |
+| 3 | **Сортировка `/api/equipment`** по произвольным полям | **P2** | UI колонок оборудования | сейчас только по `inventoryNumber` |
+| 4 | **История SSE** (`Last-Event-ID`, буфер событий) | **P2** | переподключение уведомлений | сейчас события без персистенции |
 
-Мелкие ограничения контракта (не пробелы, но влияют на UI):
-- **Сортировка `/api/equipment`** — только по `inventoryNumber`; у `/api/work-orders`
-  сортировка по 5 полям. Если нужна сортировка колонок оборудования — доработка.
-- **`410 Gone` для отчётов** — в референсе `404`, в `ARCHITECTURE.md` §7 `410`;
-  зафиксировать одну семантику при реализации отчётов.
-- **Роль `crew` vs `crew_member`** — фактический код в БД/коде `crew_member`;
-  маппинг ролей в UI строить по нему.
+Мелкие замечания контракта:
+- `410` для отчётов реализован как `REPORT_EXPIRED`; в старом референсе был
+  заявлен `404` — итоговая семантика: **404 — неизвестный токен, 410 — истёк TTL**.
+- Роль `crew` vs `crew_member` — фактический код в БД/коде **`crew_member`**.
