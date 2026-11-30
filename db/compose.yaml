@@ -1,0 +1,27 @@
+name: toirprof
+services:
+  postgres:
+    # Docker Hub (docker.io) недоступен из этой сети; берём официальный образ
+    # из зеркала Google (mirror.gcr.io) — те же слои, тот же digest.
+    image: mirror.gcr.io/library/postgres:17
+    container_name: toirprof-postgres
+    environment:
+      POSTGRES_DB: toirprof
+      POSTGRES_USER: toirprof
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --auth-host=scram-sha-256
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql:/sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U toirprof -d toirprof"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+volumes:
+  postgres_data:
+    name: toirprof-postgres-data

@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Build
+build/
+*.spec
+release/
+*.exe
+*.msi
+
+# Logs and temp
+*.log
+logs/
+tmp/
+.cache/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Reports and generated
+reports/generated/
+*.pdf
+!docs/**/*.pdf
+
+# Reference materials (read-only, not part of the deliverable)
+reference/

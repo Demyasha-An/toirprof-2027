@@ -1,0 +1,777 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="toirprof-erd" name="ТОиР-Проф">
+    <mxGraphModel page="1" pageWidth="2800" pageHeight="1980" pageScale="1" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="ER-диаграмма — ТОиР-Проф (АО «ПМЗ»)" vertex="1" parent="1" style="text;html=0;fontSize=30;fontStyle=1;align=left;">
+          <mxGeometry x="100" y="20" width="2300" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="PK — первичный ключ • FK — внешний ключ • UQ — уникальность • * — NOT NULL • ○ — NULL • 1 → «лапка» — родитель → потомки" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fontSize=16;fillColor=#eef4fa;">
+          <mxGeometry x="100" y="82" width="2300" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="section-0" value="Справочники" vertex="1" parent="1" style="text;html=0;fontSize=23;fontStyle=1;align=left;">
+          <mxGeometry x="100" y="131" width="690" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="section-1" value="Пользователи и бригады" vertex="1" parent="1" style="text;html=0;fontSize=23;fontStyle=1;align=left;">
+          <mxGeometry x="1000" y="131" width="690" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="section-2" value="Оборудование" vertex="1" parent="1" style="text;html=0;fontSize=23;fontStyle=1;align=left;">
+          <mxGeometry x="1900" y="131" width="690" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="section-3" value="Заявки и график" vertex="1" parent="1" style="text;html=0;fontSize=23;fontStyle=1;align=left;">
+          <mxGeometry x="100" y="1081" width="690" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="section-4" value="Материалы" vertex="1" parent="1" style="text;html=0;fontSize=23;fontStyle=1;align=left;">
+          <mxGeometry x="1000" y="1081" width="690" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="section-5" value="Служебные" vertex="1" parent="1" style="text;html=0;fontSize=23;fontStyle=1;align=left;">
+          <mxGeometry x="1900" y="1081" width="690" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-crew_members-fk_crew_members_crew" value="" edge="1" parent="1" source="entity-crews" target="entity-crew_members" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_crew_members_crew: FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE CASCADE">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1708" y="583" />
+              <mxPoint x="1708" y="122.0" />
+              <mxPoint x="1708" y="122.0" />
+              <mxPoint x="1708" y="824" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-crew_members-fk_crew_members_user" value="" edge="1" parent="1" source="entity-users" target="entity-crew_members" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_crew_members_user: FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1710" y="209" />
+              <mxPoint x="1710" y="122.4" />
+              <mxPoint x="1710" y="122.4" />
+              <mxPoint x="1710" y="824" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-crews-fk_crews_workshop" value="" edge="1" parent="1" source="entity-workshops" target="entity-crews" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_crews_workshop: FOREIGN KEY (workshop_id) REFERENCES workshops(id) ON DELETE SET NULL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="812" y="393" />
+              <mxPoint x="812" y="122.8" />
+              <mxPoint x="1712" y="122.8" />
+              <mxPoint x="1712" y="583" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-equipment-fk_equipment_created_by" value="" edge="1" parent="1" source="entity-users" target="entity-equipment" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_equipment_created_by: FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1714" y="209" />
+              <mxPoint x="1714" y="123.2" />
+              <mxPoint x="2614" y="123.2" />
+              <mxPoint x="2614" y="209" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-equipment-fk_equipment_updated_by" value="" edge="1" parent="1" source="entity-users" target="entity-equipment" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_equipment_updated_by: FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1716" y="209" />
+              <mxPoint x="1716" y="123.6" />
+              <mxPoint x="2616" y="123.6" />
+              <mxPoint x="2616" y="209" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-equipment-fk_equipment_workshop" value="" edge="1" parent="1" source="entity-workshops" target="entity-equipment" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_equipment_workshop: FOREIGN KEY (workshop_id) REFERENCES workshops(id) ON DELETE RESTRICT">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="818" y="393" />
+              <mxPoint x="818" y="124.0" />
+              <mxPoint x="2618" y="124.0" />
+              <mxPoint x="2618" y="209" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-equipment_status_history-fk_esh_equipment" value="" edge="1" parent="1" source="entity-equipment" target="entity-equipment_status_history" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_esh_equipment: FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE CASCADE">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2620" y="209" />
+              <mxPoint x="2620" y="124.4" />
+              <mxPoint x="2620" y="124.4" />
+              <mxPoint x="2620" y="678" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-equipment_status_history-fk_esh_user" value="" edge="1" parent="1" source="entity-users" target="entity-equipment_status_history" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_esh_user: FOREIGN KEY (changed_by) REFERENCES users(id) ON DELETE SET NULL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1722" y="209" />
+              <mxPoint x="1722" y="124.8" />
+              <mxPoint x="2622" y="124.8" />
+              <mxPoint x="2622" y="678" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-maintenance_schedule-fk_schedule_crew" value="" edge="1" parent="1" source="entity-crews" target="entity-maintenance_schedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_schedule_crew: FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE SET NULL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1724" y="583" />
+              <mxPoint x="1724" y="125.2" />
+              <mxPoint x="824" y="125.2" />
+              <mxPoint x="824" y="1704" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-maintenance_schedule-fk_schedule_equipment" value="" edge="1" parent="1" source="entity-equipment" target="entity-maintenance_schedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_schedule_equipment: FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE CASCADE">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2626" y="209" />
+              <mxPoint x="2626" y="125.6" />
+              <mxPoint x="826" y="125.6" />
+              <mxPoint x="826" y="1704" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-maintenance_schedule-fk_schedule_type" value="" edge="1" parent="1" source="entity-maintenance_types" target="entity-maintenance_schedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_schedule_type: FOREIGN KEY (maintenance_type_id) REFERENCES maintenance_types(id) ON DELETE RESTRICT">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2628" y="900" />
+              <mxPoint x="2628" y="126.0" />
+              <mxPoint x="828" y="126.0" />
+              <mxPoint x="828" y="1704" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-maintenance_schedule-fk_schedule_work_order" value="" edge="1" parent="1" source="entity-work_orders" target="entity-maintenance_schedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_schedule_work_order: FOREIGN KEY (work_order_id) REFERENCES work_orders(id) ON DELETE SET NULL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="830" y="1159" />
+              <mxPoint x="830" y="126.4" />
+              <mxPoint x="830" y="126.4" />
+              <mxPoint x="830" y="1704" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-operation_log-fk_operation_log_user" value="" edge="1" parent="1" source="entity-users" target="entity-operation_log" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_operation_log_user: FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1732" y="209" />
+              <mxPoint x="1732" y="126.8" />
+              <mxPoint x="2632" y="126.8" />
+              <mxPoint x="2632" y="1159" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-users-fk_users_role" value="" edge="1" parent="1" source="entity-roles" target="entity-users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_users_role: FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE RESTRICT">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="834" y="209" />
+              <mxPoint x="834" y="127.2" />
+              <mxPoint x="1734" y="127.2" />
+              <mxPoint x="1734" y="209" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-users-fk_users_workshop" value="" edge="1" parent="1" source="entity-workshops" target="entity-users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_users_workshop: FOREIGN KEY (workshop_id) REFERENCES workshops(id) ON DELETE SET NULL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="836" y="393" />
+              <mxPoint x="836" y="127.6" />
+              <mxPoint x="1736" y="127.6" />
+              <mxPoint x="1736" y="209" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-work_order_materials-fk_wom_material" value="" edge="1" parent="1" source="entity-materials" target="entity-work_order_materials" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_wom_material: FOREIGN KEY (material_id) REFERENCES materials(id) ON DELETE RESTRICT">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1738" y="1159" />
+              <mxPoint x="1738" y="128.0" />
+              <mxPoint x="1738" y="128.0" />
+              <mxPoint x="1738" y="1495" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-work_order_materials-fk_wom_work_order" value="" edge="1" parent="1" source="entity-work_orders" target="entity-work_order_materials" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_wom_work_order: FOREIGN KEY (work_order_id) REFERENCES work_orders(id) ON DELETE CASCADE">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="1159" />
+              <mxPoint x="840" y="128.4" />
+              <mxPoint x="1740" y="128.4" />
+              <mxPoint x="1740" y="1495" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-work_orders-fk_wo_assigned_to" value="" edge="1" parent="1" source="entity-users" target="entity-work_orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_wo_assigned_to: FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1742" y="209" />
+              <mxPoint x="1742" y="128.8" />
+              <mxPoint x="842" y="128.8" />
+              <mxPoint x="842" y="1159" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-work_orders-fk_wo_created_by" value="" edge="1" parent="1" source="entity-users" target="entity-work_orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_wo_created_by: FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1744" y="209" />
+              <mxPoint x="1744" y="129.2" />
+              <mxPoint x="844" y="129.2" />
+              <mxPoint x="844" y="1159" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-work_orders-fk_wo_crew" value="" edge="1" parent="1" source="entity-crews" target="entity-work_orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_wo_crew: FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE SET NULL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1746" y="583" />
+              <mxPoint x="1746" y="129.6" />
+              <mxPoint x="846" y="129.6" />
+              <mxPoint x="846" y="1159" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-work_orders-fk_wo_equipment" value="" edge="1" parent="1" source="entity-equipment" target="entity-work_orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_wo_equipment: FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE RESTRICT">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2648" y="209" />
+              <mxPoint x="2648" y="130.0" />
+              <mxPoint x="848" y="130.0" />
+              <mxPoint x="848" y="1159" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-work_orders-fk_wo_schedule" value="" edge="1" parent="1" source="entity-maintenance_schedule" target="entity-work_orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_wo_schedule: FOREIGN KEY (schedule_id) REFERENCES maintenance_schedule(id) ON DELETE SET NULL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="850" y="1704" />
+              <mxPoint x="850" y="130.4" />
+              <mxPoint x="850" y="130.4" />
+              <mxPoint x="850" y="1159" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-work_orders-fk_wo_type" value="" edge="1" parent="1" source="entity-maintenance_types" target="entity-work_orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#6b8299;strokeWidth=1;exitX=1;exitY=0;exitDx=0;exitDy=29;entryX=1;entryY=0;entryDx=0;entryDy=29;" tooltip="fk_wo_type: FOREIGN KEY (maintenance_type_id) REFERENCES maintenance_types(id) ON DELETE RESTRICT">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2652" y="900" />
+              <mxPoint x="2652" y="130.8" />
+              <mxPoint x="852" y="130.8" />
+              <mxPoint x="852" y="1159" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="entity-crew_members" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="crew_members_pkey: PRIMARY KEY (id)&#10;fk_crew_members_crew: FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE CASCADE&#10;fk_crew_members_user: FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE&#10;uq_crew_members: UNIQUE (crew_id, user_id)">
+          <mxGeometry x="1000" y="795" width="690" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crew_members-0" value="crew_members" vertex="1" parent="entity-crew_members" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crew_members-1" value="Состав бригад" vertex="1" parent="entity-crew_members" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crew_members-2" value="PK    id : bigint *" vertex="1" parent="entity-crew_members" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('crew_members_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crew_members-3" value="FK/UQ crew_id : bigint *" vertex="1" parent="entity-crew_members" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="crew_id: bigint; nullable=False; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crew_members-4" value="FK/UQ user_id : bigint *" vertex="1" parent="entity-crew_members" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="user_id: bigint; nullable=False; default=None">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crew_members-5" value="·     joined_at : date *" vertex="1" parent="entity-crew_members" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="joined_at: date; nullable=False; default=CURRENT_DATE">
+          <mxGeometry x="10" y="113" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-crews" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="crews_pkey: PRIMARY KEY (id)&#10;fk_crews_workshop: FOREIGN KEY (workshop_id) REFERENCES workshops(id) ON DELETE SET NULL&#10;uq_crews_code: UNIQUE (code)">
+          <mxGeometry x="1000" y="554" width="690" height="191" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crews-0" value="crews" vertex="1" parent="entity-crews" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crews-1" value="Ремонтные бригады" vertex="1" parent="entity-crews" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crews-2" value="PK    id : bigint *" vertex="1" parent="entity-crews" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('crews_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crews-3" value="UQ    code : varchar(20) *" vertex="1" parent="entity-crews" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="code: character varying(20); nullable=False; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crews-4" value="·     name : varchar(100) *" vertex="1" parent="entity-crews" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="name: character varying(100); nullable=False; default=None">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crews-5" value="·     specialty : varchar(80) ○" vertex="1" parent="entity-crews" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="specialty: character varying(80); nullable=True; default=None">
+          <mxGeometry x="10" y="113" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crews-6" value="FK    workshop_id : bigint ○" vertex="1" parent="entity-crews" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="workshop_id: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="132" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crews-7" value="·     is_active : boolean *" vertex="1" parent="entity-crews" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="is_active: boolean; nullable=False; default=true">
+          <mxGeometry x="10" y="151" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-crews-8" value="·     created_at : timestamptz *" vertex="1" parent="entity-crews" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="created_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="170" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-equipment" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="ck_equipment_criticality: CHECK (((criticality &gt;= 1) AND (criticality &lt;= 5)))&#10;ck_equipment_dates_order: CHECK (((commission_date &lt;= start_date) AND (start_date &lt;= CURRENT_DATE)))&#10;ck_equipment_decommission_date: CHECK (((decommission_date IS NULL) OR (decommission_date &gt; commission_date)))&#10;ck_equipment_decommission_status: CHECK ((((status)::text = 'Выведено из эксплуатации'::text) = (decommission_date IS NOT NULL)))&#10;ck_equipment_status: CHECK (((status)::text = ANY ((ARRAY['В работе'::character varying, 'В ремонте'::character varying, 'В простое'::character varying, 'Выведено из эксплуатации'::character varying])::text[])))&#10;equipment_pkey: PRIMARY KEY (id)&#10;fk_equipment_created_by: FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL&#10;fk_equipment_updated_by: FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL&#10;fk_equipment_workshop: FOREIGN KEY (workshop_id) REFERENCES workshops(id) ON DELETE RESTRICT&#10;uq_equipment_inventory_number: UNIQUE (inventory_number)">
+          <mxGeometry x="1900" y="180" width="690" height="419" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-0" value="equipment" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-1" value="Оборудование" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-2" value="PK    id : bigint *" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('equipment_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-3" value="UQ    inventory_number : varchar(30) *" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="inventory_number: character varying(30); nullable=False; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-4" value="·     name : varchar(150) *" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="name: character varying(150); nullable=False; default=None">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-5" value="·     model : varchar(100) ○" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="model: character varying(100); nullable=True; default=None">
+          <mxGeometry x="10" y="113" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-6" value="·     serial_number : varchar(60) ○" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="serial_number: character varying(60); nullable=True; default=None">
+          <mxGeometry x="10" y="132" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-7" value="·     manufacturer : varchar(120) ○" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="manufacturer: character varying(120); nullable=True; default=None">
+          <mxGeometry x="10" y="151" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-8" value="FK    workshop_id : bigint *" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="workshop_id: bigint; nullable=False; default=None">
+          <mxGeometry x="10" y="170" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-9" value="·     commission_date : date *" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="commission_date: date; nullable=False; default=None">
+          <mxGeometry x="10" y="189" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-10" value="·     start_date : date *" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="start_date: date; nullable=False; default=None">
+          <mxGeometry x="10" y="208" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-11" value="·     decommission_date : date ○" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="decommission_date: date; nullable=True; default=None">
+          <mxGeometry x="10" y="227" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-12" value="·     status : varchar(40) *" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="status: character varying(40); nullable=False; default='В работе'::character varying">
+          <mxGeometry x="10" y="246" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-13" value="·     criticality : smallint *" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="criticality: smallint; nullable=False; default=3">
+          <mxGeometry x="10" y="265" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-14" value="·     warranty_until : date ○" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="warranty_until: date; nullable=True; default=None">
+          <mxGeometry x="10" y="284" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-15" value="·     passport_url : varchar(300) ○" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="passport_url: character varying(300); nullable=True; default=None">
+          <mxGeometry x="10" y="303" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-16" value="·     notes : text ○" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="notes: text; nullable=True; default=None">
+          <mxGeometry x="10" y="322" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-17" value="·     created_at : timestamptz *" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="created_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="341" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-18" value="·     updated_at : timestamptz *" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="updated_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="360" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-19" value="FK    created_by : bigint ○" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="created_by: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="379" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment-20" value="FK    updated_by : bigint ○" vertex="1" parent="entity-equipment" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="updated_by: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="398" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-equipment_status_history" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="ck_esh_status: CHECK (((status)::text = ANY ((ARRAY['В работе'::character varying, 'В ремонте'::character varying, 'В простое'::character varying, 'Выведено из эксплуатации'::character varying])::text[])))&#10;equipment_status_history_pkey: PRIMARY KEY (id)&#10;fk_esh_equipment: FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE CASCADE&#10;fk_esh_user: FOREIGN KEY (changed_by) REFERENCES users(id) ON DELETE SET NULL">
+          <mxGeometry x="1900" y="649" width="690" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment_status_history-0" value="equipment_status_history" vertex="1" parent="entity-equipment_status_history" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment_status_history-1" value="История статусов" vertex="1" parent="entity-equipment_status_history" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment_status_history-2" value="PK    id : bigint *" vertex="1" parent="entity-equipment_status_history" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('equipment_status_history_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment_status_history-3" value="FK    equipment_id : bigint *" vertex="1" parent="entity-equipment_status_history" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="equipment_id: bigint; nullable=False; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment_status_history-4" value="·     status : varchar(40) *" vertex="1" parent="entity-equipment_status_history" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="status: character varying(40); nullable=False; default=None">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment_status_history-5" value="·     changed_at : timestamptz *" vertex="1" parent="entity-equipment_status_history" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="changed_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="113" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment_status_history-6" value="FK    changed_by : bigint ○" vertex="1" parent="entity-equipment_status_history" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="changed_by: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="132" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-equipment_status_history-7" value="·     reason : text ○" vertex="1" parent="entity-equipment_status_history" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="reason: text; nullable=True; default=None">
+          <mxGeometry x="10" y="151" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-maintenance_schedule" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="ck_schedule_completed: CHECK ((((status)::text &lt;&gt; 'Выполнено'::text) OR (completed_date IS NOT NULL)))&#10;ck_schedule_status: CHECK (((status)::text = ANY ((ARRAY['Запланировано'::character varying, 'Назначено'::character varying, 'Выполняется'::character varying, 'Выполнено'::character varying, 'Отменено'::character varying, 'Просрочено'::character varying])::text[])))&#10;fk_schedule_crew: FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE SET NULL&#10;fk_schedule_equipment: FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE CASCADE&#10;fk_schedule_type: FOREIGN KEY (maintenance_type_id) REFERENCES maintenance_types(id) ON DELETE RESTRICT&#10;fk_schedule_work_order: FOREIGN KEY (work_order_id) REFERENCES work_orders(id) ON DELETE SET NULL&#10;maintenance_schedule_pkey: PRIMARY KEY (id)&#10;uq_schedule_slot: UNIQUE (equipment_id, maintenance_type_id, planned_date)">
+          <mxGeometry x="100" y="1675" width="690" height="267" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-0" value="maintenance_schedule" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-1" value="График планового ТО" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-2" value="PK    id : bigint *" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('maintenance_schedule_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-3" value="FK/UQ equipment_id : bigint *" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="equipment_id: bigint; nullable=False; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-4" value="FK/UQ maintenance_type_id : bigint *" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="maintenance_type_id: bigint; nullable=False; default=None">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-5" value="UQ    planned_date : date *" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="planned_date: date; nullable=False; default=None">
+          <mxGeometry x="10" y="113" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-6" value="·     status : varchar(30) *" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="status: character varying(30); nullable=False; default='Запланировано'::character varying">
+          <mxGeometry x="10" y="132" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-7" value="FK    crew_id : bigint ○" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="crew_id: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="151" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-8" value="·     completed_date : date ○" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="completed_date: date; nullable=True; default=None">
+          <mxGeometry x="10" y="170" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-9" value="FK    work_order_id : bigint ○" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="work_order_id: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="189" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-10" value="·     notes : text ○" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="notes: text; nullable=True; default=None">
+          <mxGeometry x="10" y="208" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-11" value="·     created_at : timestamptz *" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="created_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="227" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_schedule-12" value="·     updated_at : timestamptz *" vertex="1" parent="entity-maintenance_schedule" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="updated_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="246" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-maintenance_types" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="ck_maintenance_types_duration: CHECK ((planned_duration_hours &gt;= (0)::numeric))&#10;ck_maintenance_types_interval: CHECK (((interval_days IS NULL) OR (interval_days &gt; 0)))&#10;ck_maintenance_types_interval_hours: CHECK (((interval_hours IS NULL) OR (interval_hours &gt; 0)))&#10;maintenance_types_pkey: PRIMARY KEY (id)&#10;uq_maintenance_types_code: UNIQUE (code)">
+          <mxGeometry x="1900" y="871" width="690" height="229" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_types-0" value="maintenance_types" vertex="1" parent="entity-maintenance_types" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_types-1" value="Виды ТОиР" vertex="1" parent="entity-maintenance_types" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_types-2" value="PK    id : bigint *" vertex="1" parent="entity-maintenance_types" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('maintenance_types_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_types-3" value="UQ    code : varchar(20) *" vertex="1" parent="entity-maintenance_types" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="code: character varying(20); nullable=False; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_types-4" value="·     name : varchar(120) *" vertex="1" parent="entity-maintenance_types" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="name: character varying(120); nullable=False; default=None">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_types-5" value="·     description : text ○" vertex="1" parent="entity-maintenance_types" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="description: text; nullable=True; default=None">
+          <mxGeometry x="10" y="113" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_types-6" value="·     interval_days : integer ○" vertex="1" parent="entity-maintenance_types" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="interval_days: integer; nullable=True; default=None">
+          <mxGeometry x="10" y="132" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_types-7" value="·     interval_hours : integer ○" vertex="1" parent="entity-maintenance_types" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="interval_hours: integer; nullable=True; default=None">
+          <mxGeometry x="10" y="151" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_types-8" value="·     planned_duration_hours : numeric(6,2) *" vertex="1" parent="entity-maintenance_types" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="planned_duration_hours: numeric(6,2); nullable=False; default=0">
+          <mxGeometry x="10" y="170" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_types-9" value="·     requires_shutdown : boolean *" vertex="1" parent="entity-maintenance_types" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="requires_shutdown: boolean; nullable=False; default=true">
+          <mxGeometry x="10" y="189" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-maintenance_types-10" value="·     is_active : boolean *" vertex="1" parent="entity-maintenance_types" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="is_active: boolean; nullable=False; default=true">
+          <mxGeometry x="10" y="208" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-materials" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="ck_materials_min_stock: CHECK ((min_stock &gt;= (0)::numeric))&#10;ck_materials_price: CHECK ((price &gt;= (0)::numeric))&#10;ck_materials_stock: CHECK ((stock &gt;= (0)::numeric))&#10;ck_materials_unit_not_blank: CHECK ((btrim((unit)::text) &lt;&gt; ''::text))&#10;materials_pkey: PRIMARY KEY (id)&#10;uq_materials_sku: UNIQUE (sku)">
+          <mxGeometry x="1000" y="1130" width="690" height="286" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-0" value="materials" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-1" value="Материалы и ЗИП" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-2" value="PK    id : bigint *" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('materials_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-3" value="UQ    sku : varchar(30) *" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="sku: character varying(30); nullable=False; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-4" value="·     name : varchar(150) *" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="name: character varying(150); nullable=False; default=None">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-5" value="·     unit : varchar(20) *" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="unit: character varying(20); nullable=False; default=None">
+          <mxGeometry x="10" y="113" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-6" value="·     stock : numeric(14,2) *" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="stock: numeric(14,2); nullable=False; default=0">
+          <mxGeometry x="10" y="132" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-7" value="·     min_stock : numeric(14,2) *" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="min_stock: numeric(14,2); nullable=False; default=0">
+          <mxGeometry x="10" y="151" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-8" value="·     location : varchar(120) ○" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="location: character varying(120); nullable=True; default=None">
+          <mxGeometry x="10" y="170" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-9" value="·     price : numeric(14,2) *" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="price: numeric(14,2); nullable=False; default=0">
+          <mxGeometry x="10" y="189" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-10" value="·     supplier : varchar(150) ○" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="supplier: character varying(150); nullable=True; default=None">
+          <mxGeometry x="10" y="208" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-11" value="·     is_active : boolean *" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="is_active: boolean; nullable=False; default=true">
+          <mxGeometry x="10" y="227" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-12" value="·     created_at : timestamptz *" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="created_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="246" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-materials-13" value="·     updated_at : timestamptz *" vertex="1" parent="entity-materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="updated_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="265" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-operation_log" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="ck_operation_log_operation: CHECK (((operation)::text = ANY ((ARRAY['INSERT'::character varying, 'UPDATE'::character varying, 'DELETE'::character varying])::text[])))&#10;fk_operation_log_user: FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL&#10;operation_log_pkey: PRIMARY KEY (id)">
+          <mxGeometry x="1900" y="1130" width="690" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-operation_log-0" value="operation_log" vertex="1" parent="entity-operation_log" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-operation_log-1" value="Журнал операций" vertex="1" parent="entity-operation_log" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-operation_log-2" value="PK    id : bigint *" vertex="1" parent="entity-operation_log" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('operation_log_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-operation_log-3" value="FK    user_id : bigint ○" vertex="1" parent="entity-operation_log" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="user_id: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-operation_log-4" value="·     table_name : varchar(60) *" vertex="1" parent="entity-operation_log" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="table_name: character varying(60); nullable=False; default=None">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-operation_log-5" value="·     record_id : bigint ○" vertex="1" parent="entity-operation_log" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="record_id: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="113" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-operation_log-6" value="·     operation : varchar(10) *" vertex="1" parent="entity-operation_log" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="operation: character varying(10); nullable=False; default=None">
+          <mxGeometry x="10" y="132" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-operation_log-7" value="·     old_values : jsonb ○" vertex="1" parent="entity-operation_log" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="old_values: jsonb; nullable=True; default=None">
+          <mxGeometry x="10" y="151" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-operation_log-8" value="·     new_values : jsonb ○" vertex="1" parent="entity-operation_log" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="new_values: jsonb; nullable=True; default=None">
+          <mxGeometry x="10" y="170" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-operation_log-9" value="·     created_at : timestamptz *" vertex="1" parent="entity-operation_log" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="created_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="189" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-roles" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="ck_roles_code_not_blank: CHECK ((btrim((code)::text) &lt;&gt; ''::text))&#10;roles_pkey: PRIMARY KEY (id)&#10;uq_roles_code: UNIQUE (code)">
+          <mxGeometry x="100" y="180" width="690" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-roles-0" value="roles" vertex="1" parent="entity-roles" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-roles-1" value="Роли" vertex="1" parent="entity-roles" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-roles-2" value="PK    id : bigint *" vertex="1" parent="entity-roles" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('roles_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-roles-3" value="UQ    code : varchar(30) *" vertex="1" parent="entity-roles" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="code: character varying(30); nullable=False; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-roles-4" value="·     name : varchar(60) *" vertex="1" parent="entity-roles" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="name: character varying(60); nullable=False; default=None">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-roles-5" value="·     description : text ○" vertex="1" parent="entity-roles" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="description: text; nullable=True; default=None">
+          <mxGeometry x="10" y="113" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-users" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="ck_users_birth_date: CHECK (((birth_date IS NULL) OR ((birth_date &gt;= '1940-01-01'::date) AND (birth_date &lt; CURRENT_DATE))))&#10;ck_users_email_format: CHECK (((email)::text ~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'::text))&#10;ck_users_phone_format: CHECK (((phone)::text ~ '^\+?[0-9]{10,15}$'::text))&#10;fk_users_role: FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE RESTRICT&#10;fk_users_workshop: FOREIGN KEY (workshop_id) REFERENCES workshops(id) ON DELETE SET NULL&#10;uq_users_email: UNIQUE (email)&#10;uq_users_phone: UNIQUE (phone)&#10;users_pkey: PRIMARY KEY (id)">
+          <mxGeometry x="1000" y="180" width="690" height="324" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-0" value="users" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-1" value="Пользователи" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-2" value="PK    id : bigint *" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('users_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-3" value="UQ    email : varchar(120) *" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="email: character varying(120); nullable=False; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-4" value="UQ    phone : varchar(20) *" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="phone: character varying(20); nullable=False; default=None">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-5" value="·     last_name : varchar(60) *" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="last_name: character varying(60); nullable=False; default=None">
+          <mxGeometry x="10" y="113" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-6" value="·     first_name : varchar(60) *" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="first_name: character varying(60); nullable=False; default=None">
+          <mxGeometry x="10" y="132" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-7" value="·     middle_name : varchar(60) ○" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="middle_name: character varying(60); nullable=True; default=None">
+          <mxGeometry x="10" y="151" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-8" value="·     password_hash : varchar(200) *" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="password_hash: character varying(200); nullable=False; default=None">
+          <mxGeometry x="10" y="170" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-9" value="FK    role_id : bigint *" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="role_id: bigint; nullable=False; default=None">
+          <mxGeometry x="10" y="189" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-10" value="FK    workshop_id : bigint ○" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="workshop_id: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="208" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-11" value="·     birth_date : date ○" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="birth_date: date; nullable=True; default=None">
+          <mxGeometry x="10" y="227" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-12" value="·     is_active : boolean *" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="is_active: boolean; nullable=False; default=true">
+          <mxGeometry x="10" y="246" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-13" value="·     registered_at : timestamptz *" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="registered_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="265" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-14" value="·     created_at : timestamptz *" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="created_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="284" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-users-15" value="·     updated_at : timestamptz *" vertex="1" parent="entity-users" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="updated_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="303" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-work_order_counters" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="ck_wo_counters_value: CHECK ((last_value &gt;= 0))&#10;work_order_counters_pkey: PRIMARY KEY (year)">
+          <mxGeometry x="1900" y="1390" width="690" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_counters-0" value="work_order_counters" vertex="1" parent="entity-work_order_counters" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_counters-1" value="Счётчики номеров заявок" vertex="1" parent="entity-work_order_counters" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_counters-2" value="PK    year : smallint *" vertex="1" parent="entity-work_order_counters" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="year: smallint; nullable=False; default=None">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_counters-3" value="·     last_value : integer *" vertex="1" parent="entity-work_order_counters" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="last_value: integer; nullable=False; default=0">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-work_order_materials" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="ck_wom_quantity: CHECK ((quantity &gt; (0)::numeric))&#10;ck_wom_unit_price: CHECK ((unit_price &gt;= (0)::numeric))&#10;fk_wom_material: FOREIGN KEY (material_id) REFERENCES materials(id) ON DELETE RESTRICT&#10;fk_wom_work_order: FOREIGN KEY (work_order_id) REFERENCES work_orders(id) ON DELETE CASCADE&#10;uq_wom_order_material: UNIQUE (work_order_id, material_id)&#10;work_order_materials_pkey: PRIMARY KEY (id)">
+          <mxGeometry x="1000" y="1466" width="690" height="191" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_materials-0" value="work_order_materials" vertex="1" parent="entity-work_order_materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_materials-1" value="Списание материалов" vertex="1" parent="entity-work_order_materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_materials-2" value="PK    id : bigint *" vertex="1" parent="entity-work_order_materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('work_order_materials_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_materials-3" value="FK/UQ work_order_id : bigint *" vertex="1" parent="entity-work_order_materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="work_order_id: bigint; nullable=False; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_materials-4" value="FK/UQ material_id : bigint *" vertex="1" parent="entity-work_order_materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="material_id: bigint; nullable=False; default=None">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_materials-5" value="·     quantity : numeric(14,2) *" vertex="1" parent="entity-work_order_materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="quantity: numeric(14,2); nullable=False; default=None">
+          <mxGeometry x="10" y="113" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_materials-6" value="·     unit_price : numeric(14,2) *" vertex="1" parent="entity-work_order_materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="unit_price: numeric(14,2); nullable=False; default=None">
+          <mxGeometry x="10" y="132" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_materials-7" value="·     cost : numeric(14,2) ○" vertex="1" parent="entity-work_order_materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="cost: numeric(14,2); nullable=True; default=(quantity * unit_price)">
+          <mxGeometry x="10" y="151" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_order_materials-8" value="·     created_at : timestamptz *" vertex="1" parent="entity-work_order_materials" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="created_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="170" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-work_orders" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="ck_work_orders_actual_dates: CHECK (((actual_start IS NULL) OR (actual_end IS NULL) OR (actual_end &gt; actual_start)))&#10;ck_work_orders_downtime: CHECK (((downtime_hours IS NULL) OR (downtime_hours &gt;= (0)::numeric)))&#10;ck_work_orders_emergency_reason: CHECK ((((order_type)::text &lt;&gt; 'Аварийная'::text) OR ((failure_reason IS NOT NULL) AND (btrim(failure_reason) &lt;&gt; ''::text))))&#10;ck_work_orders_number_format: CHECK (((number)::text ~ '^Z-[0-9]{4}-[0-9]{4}$'::text))&#10;ck_work_orders_planned_dates: CHECK (((planned_start IS NULL) OR (planned_end IS NULL) OR (planned_end &gt; planned_start)))&#10;ck_work_orders_priority: CHECK (((priority)::text = ANY ((ARRAY['Низкий'::character varying, 'Средний'::character varying, 'Высокий'::character varying, 'Критический'::character varying])::text[])))&#10;ck_work_orders_status: CHECK (((status)::text = ANY ((ARRAY['Создана'::character varying, 'Назначена'::character varying, 'В работе'::character varying, 'Ожидает материалов'::character varying, 'Выполнена'::character varying, 'Закрыта'::character varying, 'Отменена'::character varying])::text[])))&#10;ck_work_orders_type: CHECK (((order_type)::text = ANY ((ARRAY['Плановая'::character varying, 'Аварийная'::character varying, 'Текущая'::character varying])::text[])))&#10;fk_wo_assigned_to: FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL&#10;fk_wo_created_by: FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT&#10;fk_wo_crew: FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE SET NULL&#10;fk_wo_equipment: FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE RESTRICT&#10;fk_wo_schedule: FOREIGN KEY (schedule_id) REFERENCES maintenance_schedule(id) ON DELETE SET NULL&#10;fk_wo_type: FOREIGN KEY (maintenance_type_id) REFERENCES maintenance_types(id) ON DELETE RESTRICT&#10;uq_work_orders_number: UNIQUE (number)&#10;work_orders_pkey: PRIMARY KEY (id)">
+          <mxGeometry x="100" y="1130" width="690" height="495" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-0" value="work_orders" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-1" value="Заявки на ремонт и ТО" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-2" value="PK    id : bigint *" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('work_orders_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-3" value="UQ    number : varchar(20) *" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="number: character varying(20); nullable=False; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-4" value="·     order_type : varchar(20) *" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="order_type: character varying(20); nullable=False; default='Текущая'::character varying">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-5" value="FK    equipment_id : bigint *" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="equipment_id: bigint; nullable=False; default=None">
+          <mxGeometry x="10" y="113" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-6" value="FK    maintenance_type_id : bigint ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="maintenance_type_id: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="132" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-7" value="FK    schedule_id : bigint ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="schedule_id: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="151" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-8" value="FK    crew_id : bigint ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="crew_id: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="170" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-9" value="FK    created_by : bigint *" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="created_by: bigint; nullable=False; default=None">
+          <mxGeometry x="10" y="189" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-10" value="FK    assigned_to : bigint ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="assigned_to: bigint; nullable=True; default=None">
+          <mxGeometry x="10" y="208" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-11" value="·     priority : varchar(20) *" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="priority: character varying(20); nullable=False; default='Средний'::character varying">
+          <mxGeometry x="10" y="227" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-12" value="·     status : varchar(30) *" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="status: character varying(30); nullable=False; default='Создана'::character varying">
+          <mxGeometry x="10" y="246" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-13" value="·     title : varchar(200) *" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="title: character varying(200); nullable=False; default=None">
+          <mxGeometry x="10" y="265" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-14" value="·     description : text ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="description: text; nullable=True; default=None">
+          <mxGeometry x="10" y="284" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-15" value="·     failure_reason : text ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="failure_reason: text; nullable=True; default=None">
+          <mxGeometry x="10" y="303" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-16" value="·     planned_start : date ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="planned_start: date; nullable=True; default=None">
+          <mxGeometry x="10" y="322" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-17" value="·     planned_end : date ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="planned_end: date; nullable=True; default=None">
+          <mxGeometry x="10" y="341" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-18" value="·     actual_start : timestamptz ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="actual_start: timestamp with time zone; nullable=True; default=None">
+          <mxGeometry x="10" y="360" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-19" value="·     actual_end : timestamptz ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="actual_end: timestamp with time zone; nullable=True; default=None">
+          <mxGeometry x="10" y="379" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-20" value="·     downtime_hours : numeric(10,2) ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="downtime_hours: numeric(10,2); nullable=True; default=None">
+          <mxGeometry x="10" y="398" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-21" value="·     completion_report : text ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="completion_report: text; nullable=True; default=None">
+          <mxGeometry x="10" y="417" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-22" value="·     closed_at : timestamptz ○" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="closed_at: timestamp with time zone; nullable=True; default=None">
+          <mxGeometry x="10" y="436" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-23" value="·     created_at : timestamptz *" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="created_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="455" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-work_orders-24" value="·     updated_at : timestamptz *" vertex="1" parent="entity-work_orders" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="updated_at: timestamp with time zone; nullable=False; default=now()">
+          <mxGeometry x="10" y="474" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-workshops" value="" vertex="1" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#34546e;container=1;collapsible=0;" tooltip="ck_workshops_name_not_blank: CHECK ((btrim((name)::text) &lt;&gt; ''::text))&#10;uq_workshops_code: UNIQUE (code)&#10;workshops_pkey: PRIMARY KEY (id)">
+          <mxGeometry x="100" y="364" width="690" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-workshops-0" value="workshops" vertex="1" parent="entity-workshops" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;spacing=0;">
+          <mxGeometry x="10" y="5" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-workshops-1" value="Цеха" vertex="1" parent="entity-workshops" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;">
+          <mxGeometry x="10" y="26" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-workshops-2" value="PK    id : bigint *" vertex="1" parent="entity-workshops" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="id: bigint; nullable=False; default=nextval('workshops_id_seq'::regclass)">
+          <mxGeometry x="10" y="56" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-workshops-3" value="UQ    code : varchar(20) *" vertex="1" parent="entity-workshops" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="code: character varying(20); nullable=False; default=None">
+          <mxGeometry x="10" y="75" width="670" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="attr-workshops-4" value="·     name : varchar(100) *" vertex="1" parent="entity-workshops" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;spacing=0;" tooltip="name: character varying(100); nullable=False; default=None">
+          <mxGeometry x="10" y="94" width="670" height="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

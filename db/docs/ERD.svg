@@ -1,0 +1,570 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 2800 1980">
+<title>ER-диаграмма — ТОиР-Проф (АО «ПМЗ»)</title>
+<desc>14 таблиц PostgreSQL 17. Связи направлены от родителя к потомку; лапка у потомка. Полные ограничения и значения по умолчанию доступны в подсказках.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, sans-serif" font-size="16" fill="#182c3d">
+<text x="100" y="57" font-size="30" font-weight="bold">ER-диаграмма — ТОиР-Проф (АО «ПМЗ»)</text>
+<text x="110" y="107" font-size="16" font-weight="normal">PK — первичный ключ • FK — внешний ключ • UQ — уникальность • * — NOT NULL • ○ — NULL • 1 → «лапка» — родитель → потомки</text>
+<text x="100" y="154" font-size="23" font-weight="bold">Справочники</text>
+<text x="1000" y="154" font-size="23" font-weight="bold">Пользователи и бригады</text>
+<text x="1900" y="154" font-size="23" font-weight="bold">Оборудование</text>
+<text x="100" y="1104" font-size="23" font-weight="bold">Заявки и график</text>
+<text x="1000" y="1104" font-size="23" font-weight="bold">Материалы</text>
+<text x="1900" y="1104" font-size="23" font-weight="bold">Служебные</text>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_crew_members_crew: FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE CASCADE</title><polyline points="1690,583 1708,583 1708,122.0 1708,122.0 1708,824 1690,824"/>
+<path d="M 1699,577 v 12 M 1690,817 L 1703,824 L 1690,831 M 1690,824 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_crew_members_user: FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE</title><polyline points="1690,209 1710,209 1710,122.4 1710,122.4 1710,824 1690,824"/>
+<path d="M 1699,203 v 12 M 1690,817 L 1703,824 L 1690,831 M 1690,824 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_crews_workshop: FOREIGN KEY (workshop_id) REFERENCES workshops(id) ON DELETE SET NULL</title><polyline points="790,393 812,393 812,122.8 1712,122.8 1712,583 1690,583"/>
+<path d="M 799,387 v 12 M 1690,576 L 1703,583 L 1690,590 M 1690,583 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_equipment_created_by: FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL</title><polyline points="1690,209 1714,209 1714,123.2 2614,123.2 2614,209 2590,209"/>
+<path d="M 1699,203 v 12 M 2590,202 L 2603,209 L 2590,216 M 2590,209 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_equipment_updated_by: FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL</title><polyline points="1690,209 1716,209 1716,123.6 2616,123.6 2616,209 2590,209"/>
+<path d="M 1699,203 v 12 M 2590,202 L 2603,209 L 2590,216 M 2590,209 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_equipment_workshop: FOREIGN KEY (workshop_id) REFERENCES workshops(id) ON DELETE RESTRICT</title><polyline points="790,393 818,393 818,124.0 2618,124.0 2618,209 2590,209"/>
+<path d="M 799,387 v 12 M 2590,202 L 2603,209 L 2590,216 M 2590,209 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_esh_equipment: FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE CASCADE</title><polyline points="2590,209 2620,209 2620,124.4 2620,124.4 2620,678 2590,678"/>
+<path d="M 2599,203 v 12 M 2590,671 L 2603,678 L 2590,685 M 2590,678 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_esh_user: FOREIGN KEY (changed_by) REFERENCES users(id) ON DELETE SET NULL</title><polyline points="1690,209 1722,209 1722,124.8 2622,124.8 2622,678 2590,678"/>
+<path d="M 1699,203 v 12 M 2590,671 L 2603,678 L 2590,685 M 2590,678 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_schedule_crew: FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE SET NULL</title><polyline points="1690,583 1724,583 1724,125.2 824,125.2 824,1704 790,1704"/>
+<path d="M 1699,577 v 12 M 790,1697 L 803,1704 L 790,1711 M 790,1704 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_schedule_equipment: FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE CASCADE</title><polyline points="2590,209 2626,209 2626,125.6 826,125.6 826,1704 790,1704"/>
+<path d="M 2599,203 v 12 M 790,1697 L 803,1704 L 790,1711 M 790,1704 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_schedule_type: FOREIGN KEY (maintenance_type_id) REFERENCES maintenance_types(id) ON DELETE RESTRICT</title><polyline points="2590,900 2628,900 2628,126.0 828,126.0 828,1704 790,1704"/>
+<path d="M 2599,894 v 12 M 790,1697 L 803,1704 L 790,1711 M 790,1704 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_schedule_work_order: FOREIGN KEY (work_order_id) REFERENCES work_orders(id) ON DELETE SET NULL</title><polyline points="790,1159 830,1159 830,126.4 830,126.4 830,1704 790,1704"/>
+<path d="M 799,1153 v 12 M 790,1697 L 803,1704 L 790,1711 M 790,1704 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_operation_log_user: FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL</title><polyline points="1690,209 1732,209 1732,126.8 2632,126.8 2632,1159 2590,1159"/>
+<path d="M 1699,203 v 12 M 2590,1152 L 2603,1159 L 2590,1166 M 2590,1159 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_users_role: FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE RESTRICT</title><polyline points="790,209 834,209 834,127.2 1734,127.2 1734,209 1690,209"/>
+<path d="M 799,203 v 12 M 1690,202 L 1703,209 L 1690,216 M 1690,209 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_users_workshop: FOREIGN KEY (workshop_id) REFERENCES workshops(id) ON DELETE SET NULL</title><polyline points="790,393 836,393 836,127.6 1736,127.6 1736,209 1690,209"/>
+<path d="M 799,387 v 12 M 1690,202 L 1703,209 L 1690,216 M 1690,209 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_wom_material: FOREIGN KEY (material_id) REFERENCES materials(id) ON DELETE RESTRICT</title><polyline points="1690,1159 1738,1159 1738,128.0 1738,128.0 1738,1495 1690,1495"/>
+<path d="M 1699,1153 v 12 M 1690,1488 L 1703,1495 L 1690,1502 M 1690,1495 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_wom_work_order: FOREIGN KEY (work_order_id) REFERENCES work_orders(id) ON DELETE CASCADE</title><polyline points="790,1159 840,1159 840,128.4 1740,128.4 1740,1495 1690,1495"/>
+<path d="M 799,1153 v 12 M 1690,1488 L 1703,1495 L 1690,1502 M 1690,1495 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_wo_assigned_to: FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL</title><polyline points="1690,209 1742,209 1742,128.8 842,128.8 842,1159 790,1159"/>
+<path d="M 1699,203 v 12 M 790,1152 L 803,1159 L 790,1166 M 790,1159 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_wo_created_by: FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT</title><polyline points="1690,209 1744,209 1744,129.2 844,129.2 844,1159 790,1159"/>
+<path d="M 1699,203 v 12 M 790,1152 L 803,1159 L 790,1166 M 790,1159 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_wo_crew: FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE SET NULL</title><polyline points="1690,583 1746,583 1746,129.6 846,129.6 846,1159 790,1159"/>
+<path d="M 1699,577 v 12 M 790,1152 L 803,1159 L 790,1166 M 790,1159 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_wo_equipment: FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE RESTRICT</title><polyline points="2590,209 2648,209 2648,130.0 848,130.0 848,1159 790,1159"/>
+<path d="M 2599,203 v 12 M 790,1152 L 803,1159 L 790,1166 M 790,1159 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_wo_schedule: FOREIGN KEY (schedule_id) REFERENCES maintenance_schedule(id) ON DELETE SET NULL</title><polyline points="790,1704 850,1704 850,130.4 850,130.4 850,1159 790,1159"/>
+<path d="M 799,1698 v 12 M 790,1152 L 803,1159 L 790,1166 M 790,1159 h 13"/></g>
+<g fill="none" stroke="#6b8299" stroke-width="1.2"><title>fk_wo_type: FOREIGN KEY (maintenance_type_id) REFERENCES maintenance_types(id) ON DELETE RESTRICT</title><polyline points="2590,900 2652,900 2652,130.8 852,130.8 852,1159 790,1159"/>
+<path d="M 2599,894 v 12 M 790,1152 L 803,1159 L 790,1166 M 790,1159 h 13"/></g>
+<g><title>crew_members_pkey: PRIMARY KEY (id)
+fk_crew_members_crew: FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE CASCADE
+fk_crew_members_user: FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+uq_crew_members: UNIQUE (crew_id, user_id)</title><rect x="1000" y="795" width="690" height="134" fill="white" stroke="#34546e"/><rect x="1000" y="795" width="690" height="54" fill="#e6eff7"/>
+<text x="1010" y="815" font-size="16" font-weight="bold">crew_members</text>
+<text x="1010" y="836" font-size="16" font-weight="normal">Состав бригад</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;crew_members_id_seq&#x27;::regclass)</title>
+<text x="1010" y="866" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>crew_id: bigint; nullable=False; default=None</title>
+<text x="1010" y="885" font-size="16" font-weight="normal">FK/UQ crew_id : bigint *</text>
+</g>
+<g><title>user_id: bigint; nullable=False; default=None</title>
+<text x="1010" y="904" font-size="16" font-weight="normal">FK/UQ user_id : bigint *</text>
+</g>
+<g><title>joined_at: date; nullable=False; default=CURRENT_DATE</title>
+<text x="1010" y="923" font-size="16" font-weight="normal">·     joined_at : date *</text>
+</g>
+</g>
+<g><title>crews_pkey: PRIMARY KEY (id)
+fk_crews_workshop: FOREIGN KEY (workshop_id) REFERENCES workshops(id) ON DELETE SET NULL
+uq_crews_code: UNIQUE (code)</title><rect x="1000" y="554" width="690" height="191" fill="white" stroke="#34546e"/><rect x="1000" y="554" width="690" height="54" fill="#e6eff7"/>
+<text x="1010" y="574" font-size="16" font-weight="bold">crews</text>
+<text x="1010" y="595" font-size="16" font-weight="normal">Ремонтные бригады</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;crews_id_seq&#x27;::regclass)</title>
+<text x="1010" y="625" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>code: character varying(20); nullable=False; default=None</title>
+<text x="1010" y="644" font-size="16" font-weight="normal">UQ    code : varchar(20) *</text>
+</g>
+<g><title>name: character varying(100); nullable=False; default=None</title>
+<text x="1010" y="663" font-size="16" font-weight="normal">·     name : varchar(100) *</text>
+</g>
+<g><title>specialty: character varying(80); nullable=True; default=None</title>
+<text x="1010" y="682" font-size="16" font-weight="normal">·     specialty : varchar(80) ○</text>
+</g>
+<g><title>workshop_id: bigint; nullable=True; default=None</title>
+<text x="1010" y="701" font-size="16" font-weight="normal">FK    workshop_id : bigint ○</text>
+</g>
+<g><title>is_active: boolean; nullable=False; default=true</title>
+<text x="1010" y="720" font-size="16" font-weight="normal">·     is_active : boolean *</text>
+</g>
+<g><title>created_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="1010" y="739" font-size="16" font-weight="normal">·     created_at : timestamptz *</text>
+</g>
+</g>
+<g><title>ck_equipment_criticality: CHECK (((criticality &gt;= 1) AND (criticality &lt;= 5)))
+ck_equipment_dates_order: CHECK (((commission_date &lt;= start_date) AND (start_date &lt;= CURRENT_DATE)))
+ck_equipment_decommission_date: CHECK (((decommission_date IS NULL) OR (decommission_date &gt; commission_date)))
+ck_equipment_decommission_status: CHECK ((((status)::text = &#x27;Выведено из эксплуатации&#x27;::text) = (decommission_date IS NOT NULL)))
+ck_equipment_status: CHECK (((status)::text = ANY ((ARRAY[&#x27;В работе&#x27;::character varying, &#x27;В ремонте&#x27;::character varying, &#x27;В простое&#x27;::character varying, &#x27;Выведено из эксплуатации&#x27;::character varying])::text[])))
+equipment_pkey: PRIMARY KEY (id)
+fk_equipment_created_by: FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+fk_equipment_updated_by: FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
+fk_equipment_workshop: FOREIGN KEY (workshop_id) REFERENCES workshops(id) ON DELETE RESTRICT
+uq_equipment_inventory_number: UNIQUE (inventory_number)</title><rect x="1900" y="180" width="690" height="419" fill="white" stroke="#34546e"/><rect x="1900" y="180" width="690" height="54" fill="#e6eff7"/>
+<text x="1910" y="200" font-size="16" font-weight="bold">equipment</text>
+<text x="1910" y="221" font-size="16" font-weight="normal">Оборудование</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;equipment_id_seq&#x27;::regclass)</title>
+<text x="1910" y="251" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>inventory_number: character varying(30); nullable=False; default=None</title>
+<text x="1910" y="270" font-size="16" font-weight="normal">UQ    inventory_number : varchar(30) *</text>
+</g>
+<g><title>name: character varying(150); nullable=False; default=None</title>
+<text x="1910" y="289" font-size="16" font-weight="normal">·     name : varchar(150) *</text>
+</g>
+<g><title>model: character varying(100); nullable=True; default=None</title>
+<text x="1910" y="308" font-size="16" font-weight="normal">·     model : varchar(100) ○</text>
+</g>
+<g><title>serial_number: character varying(60); nullable=True; default=None</title>
+<text x="1910" y="327" font-size="16" font-weight="normal">·     serial_number : varchar(60) ○</text>
+</g>
+<g><title>manufacturer: character varying(120); nullable=True; default=None</title>
+<text x="1910" y="346" font-size="16" font-weight="normal">·     manufacturer : varchar(120) ○</text>
+</g>
+<g><title>workshop_id: bigint; nullable=False; default=None</title>
+<text x="1910" y="365" font-size="16" font-weight="normal">FK    workshop_id : bigint *</text>
+</g>
+<g><title>commission_date: date; nullable=False; default=None</title>
+<text x="1910" y="384" font-size="16" font-weight="normal">·     commission_date : date *</text>
+</g>
+<g><title>start_date: date; nullable=False; default=None</title>
+<text x="1910" y="403" font-size="16" font-weight="normal">·     start_date : date *</text>
+</g>
+<g><title>decommission_date: date; nullable=True; default=None</title>
+<text x="1910" y="422" font-size="16" font-weight="normal">·     decommission_date : date ○</text>
+</g>
+<g><title>status: character varying(40); nullable=False; default=&#x27;В работе&#x27;::character varying</title>
+<text x="1910" y="441" font-size="16" font-weight="normal">·     status : varchar(40) *</text>
+</g>
+<g><title>criticality: smallint; nullable=False; default=3</title>
+<text x="1910" y="460" font-size="16" font-weight="normal">·     criticality : smallint *</text>
+</g>
+<g><title>warranty_until: date; nullable=True; default=None</title>
+<text x="1910" y="479" font-size="16" font-weight="normal">·     warranty_until : date ○</text>
+</g>
+<g><title>passport_url: character varying(300); nullable=True; default=None</title>
+<text x="1910" y="498" font-size="16" font-weight="normal">·     passport_url : varchar(300) ○</text>
+</g>
+<g><title>notes: text; nullable=True; default=None</title>
+<text x="1910" y="517" font-size="16" font-weight="normal">·     notes : text ○</text>
+</g>
+<g><title>created_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="1910" y="536" font-size="16" font-weight="normal">·     created_at : timestamptz *</text>
+</g>
+<g><title>updated_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="1910" y="555" font-size="16" font-weight="normal">·     updated_at : timestamptz *</text>
+</g>
+<g><title>created_by: bigint; nullable=True; default=None</title>
+<text x="1910" y="574" font-size="16" font-weight="normal">FK    created_by : bigint ○</text>
+</g>
+<g><title>updated_by: bigint; nullable=True; default=None</title>
+<text x="1910" y="593" font-size="16" font-weight="normal">FK    updated_by : bigint ○</text>
+</g>
+</g>
+<g><title>ck_esh_status: CHECK (((status)::text = ANY ((ARRAY[&#x27;В работе&#x27;::character varying, &#x27;В ремонте&#x27;::character varying, &#x27;В простое&#x27;::character varying, &#x27;Выведено из эксплуатации&#x27;::character varying])::text[])))
+equipment_status_history_pkey: PRIMARY KEY (id)
+fk_esh_equipment: FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE CASCADE
+fk_esh_user: FOREIGN KEY (changed_by) REFERENCES users(id) ON DELETE SET NULL</title><rect x="1900" y="649" width="690" height="172" fill="white" stroke="#34546e"/><rect x="1900" y="649" width="690" height="54" fill="#e6eff7"/>
+<text x="1910" y="669" font-size="16" font-weight="bold">equipment_status_history</text>
+<text x="1910" y="690" font-size="16" font-weight="normal">История статусов</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;equipment_status_history_id_seq&#x27;::regclass)</title>
+<text x="1910" y="720" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>equipment_id: bigint; nullable=False; default=None</title>
+<text x="1910" y="739" font-size="16" font-weight="normal">FK    equipment_id : bigint *</text>
+</g>
+<g><title>status: character varying(40); nullable=False; default=None</title>
+<text x="1910" y="758" font-size="16" font-weight="normal">·     status : varchar(40) *</text>
+</g>
+<g><title>changed_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="1910" y="777" font-size="16" font-weight="normal">·     changed_at : timestamptz *</text>
+</g>
+<g><title>changed_by: bigint; nullable=True; default=None</title>
+<text x="1910" y="796" font-size="16" font-weight="normal">FK    changed_by : bigint ○</text>
+</g>
+<g><title>reason: text; nullable=True; default=None</title>
+<text x="1910" y="815" font-size="16" font-weight="normal">·     reason : text ○</text>
+</g>
+</g>
+<g><title>ck_schedule_completed: CHECK ((((status)::text &lt;&gt; &#x27;Выполнено&#x27;::text) OR (completed_date IS NOT NULL)))
+ck_schedule_status: CHECK (((status)::text = ANY ((ARRAY[&#x27;Запланировано&#x27;::character varying, &#x27;Назначено&#x27;::character varying, &#x27;Выполняется&#x27;::character varying, &#x27;Выполнено&#x27;::character varying, &#x27;Отменено&#x27;::character varying, &#x27;Просрочено&#x27;::character varying])::text[])))
+fk_schedule_crew: FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE SET NULL
+fk_schedule_equipment: FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE CASCADE
+fk_schedule_type: FOREIGN KEY (maintenance_type_id) REFERENCES maintenance_types(id) ON DELETE RESTRICT
+fk_schedule_work_order: FOREIGN KEY (work_order_id) REFERENCES work_orders(id) ON DELETE SET NULL
+maintenance_schedule_pkey: PRIMARY KEY (id)
+uq_schedule_slot: UNIQUE (equipment_id, maintenance_type_id, planned_date)</title><rect x="100" y="1675" width="690" height="267" fill="white" stroke="#34546e"/><rect x="100" y="1675" width="690" height="54" fill="#e6eff7"/>
+<text x="110" y="1695" font-size="16" font-weight="bold">maintenance_schedule</text>
+<text x="110" y="1716" font-size="16" font-weight="normal">График планового ТО</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;maintenance_schedule_id_seq&#x27;::regclass)</title>
+<text x="110" y="1746" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>equipment_id: bigint; nullable=False; default=None</title>
+<text x="110" y="1765" font-size="16" font-weight="normal">FK/UQ equipment_id : bigint *</text>
+</g>
+<g><title>maintenance_type_id: bigint; nullable=False; default=None</title>
+<text x="110" y="1784" font-size="16" font-weight="normal">FK/UQ maintenance_type_id : bigint *</text>
+</g>
+<g><title>planned_date: date; nullable=False; default=None</title>
+<text x="110" y="1803" font-size="16" font-weight="normal">UQ    planned_date : date *</text>
+</g>
+<g><title>status: character varying(30); nullable=False; default=&#x27;Запланировано&#x27;::character varying</title>
+<text x="110" y="1822" font-size="16" font-weight="normal">·     status : varchar(30) *</text>
+</g>
+<g><title>crew_id: bigint; nullable=True; default=None</title>
+<text x="110" y="1841" font-size="16" font-weight="normal">FK    crew_id : bigint ○</text>
+</g>
+<g><title>completed_date: date; nullable=True; default=None</title>
+<text x="110" y="1860" font-size="16" font-weight="normal">·     completed_date : date ○</text>
+</g>
+<g><title>work_order_id: bigint; nullable=True; default=None</title>
+<text x="110" y="1879" font-size="16" font-weight="normal">FK    work_order_id : bigint ○</text>
+</g>
+<g><title>notes: text; nullable=True; default=None</title>
+<text x="110" y="1898" font-size="16" font-weight="normal">·     notes : text ○</text>
+</g>
+<g><title>created_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="110" y="1917" font-size="16" font-weight="normal">·     created_at : timestamptz *</text>
+</g>
+<g><title>updated_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="110" y="1936" font-size="16" font-weight="normal">·     updated_at : timestamptz *</text>
+</g>
+</g>
+<g><title>ck_maintenance_types_duration: CHECK ((planned_duration_hours &gt;= (0)::numeric))
+ck_maintenance_types_interval: CHECK (((interval_days IS NULL) OR (interval_days &gt; 0)))
+ck_maintenance_types_interval_hours: CHECK (((interval_hours IS NULL) OR (interval_hours &gt; 0)))
+maintenance_types_pkey: PRIMARY KEY (id)
+uq_maintenance_types_code: UNIQUE (code)</title><rect x="1900" y="871" width="690" height="229" fill="white" stroke="#34546e"/><rect x="1900" y="871" width="690" height="54" fill="#e6eff7"/>
+<text x="1910" y="891" font-size="16" font-weight="bold">maintenance_types</text>
+<text x="1910" y="912" font-size="16" font-weight="normal">Виды ТОиР</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;maintenance_types_id_seq&#x27;::regclass)</title>
+<text x="1910" y="942" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>code: character varying(20); nullable=False; default=None</title>
+<text x="1910" y="961" font-size="16" font-weight="normal">UQ    code : varchar(20) *</text>
+</g>
+<g><title>name: character varying(120); nullable=False; default=None</title>
+<text x="1910" y="980" font-size="16" font-weight="normal">·     name : varchar(120) *</text>
+</g>
+<g><title>description: text; nullable=True; default=None</title>
+<text x="1910" y="999" font-size="16" font-weight="normal">·     description : text ○</text>
+</g>
+<g><title>interval_days: integer; nullable=True; default=None</title>
+<text x="1910" y="1018" font-size="16" font-weight="normal">·     interval_days : integer ○</text>
+</g>
+<g><title>interval_hours: integer; nullable=True; default=None</title>
+<text x="1910" y="1037" font-size="16" font-weight="normal">·     interval_hours : integer ○</text>
+</g>
+<g><title>planned_duration_hours: numeric(6,2); nullable=False; default=0</title>
+<text x="1910" y="1056" font-size="16" font-weight="normal">·     planned_duration_hours : numeric(6,2) *</text>
+</g>
+<g><title>requires_shutdown: boolean; nullable=False; default=true</title>
+<text x="1910" y="1075" font-size="16" font-weight="normal">·     requires_shutdown : boolean *</text>
+</g>
+<g><title>is_active: boolean; nullable=False; default=true</title>
+<text x="1910" y="1094" font-size="16" font-weight="normal">·     is_active : boolean *</text>
+</g>
+</g>
+<g><title>ck_materials_min_stock: CHECK ((min_stock &gt;= (0)::numeric))
+ck_materials_price: CHECK ((price &gt;= (0)::numeric))
+ck_materials_stock: CHECK ((stock &gt;= (0)::numeric))
+ck_materials_unit_not_blank: CHECK ((btrim((unit)::text) &lt;&gt; &#x27;&#x27;::text))
+materials_pkey: PRIMARY KEY (id)
+uq_materials_sku: UNIQUE (sku)</title><rect x="1000" y="1130" width="690" height="286" fill="white" stroke="#34546e"/><rect x="1000" y="1130" width="690" height="54" fill="#e6eff7"/>
+<text x="1010" y="1150" font-size="16" font-weight="bold">materials</text>
+<text x="1010" y="1171" font-size="16" font-weight="normal">Материалы и ЗИП</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;materials_id_seq&#x27;::regclass)</title>
+<text x="1010" y="1201" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>sku: character varying(30); nullable=False; default=None</title>
+<text x="1010" y="1220" font-size="16" font-weight="normal">UQ    sku : varchar(30) *</text>
+</g>
+<g><title>name: character varying(150); nullable=False; default=None</title>
+<text x="1010" y="1239" font-size="16" font-weight="normal">·     name : varchar(150) *</text>
+</g>
+<g><title>unit: character varying(20); nullable=False; default=None</title>
+<text x="1010" y="1258" font-size="16" font-weight="normal">·     unit : varchar(20) *</text>
+</g>
+<g><title>stock: numeric(14,2); nullable=False; default=0</title>
+<text x="1010" y="1277" font-size="16" font-weight="normal">·     stock : numeric(14,2) *</text>
+</g>
+<g><title>min_stock: numeric(14,2); nullable=False; default=0</title>
+<text x="1010" y="1296" font-size="16" font-weight="normal">·     min_stock : numeric(14,2) *</text>
+</g>
+<g><title>location: character varying(120); nullable=True; default=None</title>
+<text x="1010" y="1315" font-size="16" font-weight="normal">·     location : varchar(120) ○</text>
+</g>
+<g><title>price: numeric(14,2); nullable=False; default=0</title>
+<text x="1010" y="1334" font-size="16" font-weight="normal">·     price : numeric(14,2) *</text>
+</g>
+<g><title>supplier: character varying(150); nullable=True; default=None</title>
+<text x="1010" y="1353" font-size="16" font-weight="normal">·     supplier : varchar(150) ○</text>
+</g>
+<g><title>is_active: boolean; nullable=False; default=true</title>
+<text x="1010" y="1372" font-size="16" font-weight="normal">·     is_active : boolean *</text>
+</g>
+<g><title>created_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="1010" y="1391" font-size="16" font-weight="normal">·     created_at : timestamptz *</text>
+</g>
+<g><title>updated_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="1010" y="1410" font-size="16" font-weight="normal">·     updated_at : timestamptz *</text>
+</g>
+</g>
+<g><title>ck_operation_log_operation: CHECK (((operation)::text = ANY ((ARRAY[&#x27;INSERT&#x27;::character varying, &#x27;UPDATE&#x27;::character varying, &#x27;DELETE&#x27;::character varying])::text[])))
+fk_operation_log_user: FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+operation_log_pkey: PRIMARY KEY (id)</title><rect x="1900" y="1130" width="690" height="210" fill="white" stroke="#34546e"/><rect x="1900" y="1130" width="690" height="54" fill="#e6eff7"/>
+<text x="1910" y="1150" font-size="16" font-weight="bold">operation_log</text>
+<text x="1910" y="1171" font-size="16" font-weight="normal">Журнал операций</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;operation_log_id_seq&#x27;::regclass)</title>
+<text x="1910" y="1201" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>user_id: bigint; nullable=True; default=None</title>
+<text x="1910" y="1220" font-size="16" font-weight="normal">FK    user_id : bigint ○</text>
+</g>
+<g><title>table_name: character varying(60); nullable=False; default=None</title>
+<text x="1910" y="1239" font-size="16" font-weight="normal">·     table_name : varchar(60) *</text>
+</g>
+<g><title>record_id: bigint; nullable=True; default=None</title>
+<text x="1910" y="1258" font-size="16" font-weight="normal">·     record_id : bigint ○</text>
+</g>
+<g><title>operation: character varying(10); nullable=False; default=None</title>
+<text x="1910" y="1277" font-size="16" font-weight="normal">·     operation : varchar(10) *</text>
+</g>
+<g><title>old_values: jsonb; nullable=True; default=None</title>
+<text x="1910" y="1296" font-size="16" font-weight="normal">·     old_values : jsonb ○</text>
+</g>
+<g><title>new_values: jsonb; nullable=True; default=None</title>
+<text x="1910" y="1315" font-size="16" font-weight="normal">·     new_values : jsonb ○</text>
+</g>
+<g><title>created_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="1910" y="1334" font-size="16" font-weight="normal">·     created_at : timestamptz *</text>
+</g>
+</g>
+<g><title>ck_roles_code_not_blank: CHECK ((btrim((code)::text) &lt;&gt; &#x27;&#x27;::text))
+roles_pkey: PRIMARY KEY (id)
+uq_roles_code: UNIQUE (code)</title><rect x="100" y="180" width="690" height="134" fill="white" stroke="#34546e"/><rect x="100" y="180" width="690" height="54" fill="#e6eff7"/>
+<text x="110" y="200" font-size="16" font-weight="bold">roles</text>
+<text x="110" y="221" font-size="16" font-weight="normal">Роли</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;roles_id_seq&#x27;::regclass)</title>
+<text x="110" y="251" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>code: character varying(30); nullable=False; default=None</title>
+<text x="110" y="270" font-size="16" font-weight="normal">UQ    code : varchar(30) *</text>
+</g>
+<g><title>name: character varying(60); nullable=False; default=None</title>
+<text x="110" y="289" font-size="16" font-weight="normal">·     name : varchar(60) *</text>
+</g>
+<g><title>description: text; nullable=True; default=None</title>
+<text x="110" y="308" font-size="16" font-weight="normal">·     description : text ○</text>
+</g>
+</g>
+<g><title>ck_users_birth_date: CHECK (((birth_date IS NULL) OR ((birth_date &gt;= &#x27;1940-01-01&#x27;::date) AND (birth_date &lt; CURRENT_DATE))))
+ck_users_email_format: CHECK (((email)::text ~ &#x27;^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$&#x27;::text))
+ck_users_phone_format: CHECK (((phone)::text ~ &#x27;^\+?[0-9]{10,15}$&#x27;::text))
+fk_users_role: FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE RESTRICT
+fk_users_workshop: FOREIGN KEY (workshop_id) REFERENCES workshops(id) ON DELETE SET NULL
+uq_users_email: UNIQUE (email)
+uq_users_phone: UNIQUE (phone)
+users_pkey: PRIMARY KEY (id)</title><rect x="1000" y="180" width="690" height="324" fill="white" stroke="#34546e"/><rect x="1000" y="180" width="690" height="54" fill="#e6eff7"/>
+<text x="1010" y="200" font-size="16" font-weight="bold">users</text>
+<text x="1010" y="221" font-size="16" font-weight="normal">Пользователи</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;users_id_seq&#x27;::regclass)</title>
+<text x="1010" y="251" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>email: character varying(120); nullable=False; default=None</title>
+<text x="1010" y="270" font-size="16" font-weight="normal">UQ    email : varchar(120) *</text>
+</g>
+<g><title>phone: character varying(20); nullable=False; default=None</title>
+<text x="1010" y="289" font-size="16" font-weight="normal">UQ    phone : varchar(20) *</text>
+</g>
+<g><title>last_name: character varying(60); nullable=False; default=None</title>
+<text x="1010" y="308" font-size="16" font-weight="normal">·     last_name : varchar(60) *</text>
+</g>
+<g><title>first_name: character varying(60); nullable=False; default=None</title>
+<text x="1010" y="327" font-size="16" font-weight="normal">·     first_name : varchar(60) *</text>
+</g>
+<g><title>middle_name: character varying(60); nullable=True; default=None</title>
+<text x="1010" y="346" font-size="16" font-weight="normal">·     middle_name : varchar(60) ○</text>
+</g>
+<g><title>password_hash: character varying(200); nullable=False; default=None</title>
+<text x="1010" y="365" font-size="16" font-weight="normal">·     password_hash : varchar(200) *</text>
+</g>
+<g><title>role_id: bigint; nullable=False; default=None</title>
+<text x="1010" y="384" font-size="16" font-weight="normal">FK    role_id : bigint *</text>
+</g>
+<g><title>workshop_id: bigint; nullable=True; default=None</title>
+<text x="1010" y="403" font-size="16" font-weight="normal">FK    workshop_id : bigint ○</text>
+</g>
+<g><title>birth_date: date; nullable=True; default=None</title>
+<text x="1010" y="422" font-size="16" font-weight="normal">·     birth_date : date ○</text>
+</g>
+<g><title>is_active: boolean; nullable=False; default=true</title>
+<text x="1010" y="441" font-size="16" font-weight="normal">·     is_active : boolean *</text>
+</g>
+<g><title>registered_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="1010" y="460" font-size="16" font-weight="normal">·     registered_at : timestamptz *</text>
+</g>
+<g><title>created_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="1010" y="479" font-size="16" font-weight="normal">·     created_at : timestamptz *</text>
+</g>
+<g><title>updated_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="1010" y="498" font-size="16" font-weight="normal">·     updated_at : timestamptz *</text>
+</g>
+</g>
+<g><title>ck_wo_counters_value: CHECK ((last_value &gt;= 0))
+work_order_counters_pkey: PRIMARY KEY (year)</title><rect x="1900" y="1390" width="690" height="96" fill="white" stroke="#34546e"/><rect x="1900" y="1390" width="690" height="54" fill="#e6eff7"/>
+<text x="1910" y="1410" font-size="16" font-weight="bold">work_order_counters</text>
+<text x="1910" y="1431" font-size="16" font-weight="normal">Счётчики номеров заявок</text>
+<g><title>year: smallint; nullable=False; default=None</title>
+<text x="1910" y="1461" font-size="16" font-weight="normal">PK    year : smallint *</text>
+</g>
+<g><title>last_value: integer; nullable=False; default=0</title>
+<text x="1910" y="1480" font-size="16" font-weight="normal">·     last_value : integer *</text>
+</g>
+</g>
+<g><title>ck_wom_quantity: CHECK ((quantity &gt; (0)::numeric))
+ck_wom_unit_price: CHECK ((unit_price &gt;= (0)::numeric))
+fk_wom_material: FOREIGN KEY (material_id) REFERENCES materials(id) ON DELETE RESTRICT
+fk_wom_work_order: FOREIGN KEY (work_order_id) REFERENCES work_orders(id) ON DELETE CASCADE
+uq_wom_order_material: UNIQUE (work_order_id, material_id)
+work_order_materials_pkey: PRIMARY KEY (id)</title><rect x="1000" y="1466" width="690" height="191" fill="white" stroke="#34546e"/><rect x="1000" y="1466" width="690" height="54" fill="#e6eff7"/>
+<text x="1010" y="1486" font-size="16" font-weight="bold">work_order_materials</text>
+<text x="1010" y="1507" font-size="16" font-weight="normal">Списание материалов</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;work_order_materials_id_seq&#x27;::regclass)</title>
+<text x="1010" y="1537" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>work_order_id: bigint; nullable=False; default=None</title>
+<text x="1010" y="1556" font-size="16" font-weight="normal">FK/UQ work_order_id : bigint *</text>
+</g>
+<g><title>material_id: bigint; nullable=False; default=None</title>
+<text x="1010" y="1575" font-size="16" font-weight="normal">FK/UQ material_id : bigint *</text>
+</g>
+<g><title>quantity: numeric(14,2); nullable=False; default=None</title>
+<text x="1010" y="1594" font-size="16" font-weight="normal">·     quantity : numeric(14,2) *</text>
+</g>
+<g><title>unit_price: numeric(14,2); nullable=False; default=None</title>
+<text x="1010" y="1613" font-size="16" font-weight="normal">·     unit_price : numeric(14,2) *</text>
+</g>
+<g><title>cost: numeric(14,2); nullable=True; default=(quantity * unit_price)</title>
+<text x="1010" y="1632" font-size="16" font-weight="normal">·     cost : numeric(14,2) ○</text>
+</g>
+<g><title>created_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="1010" y="1651" font-size="16" font-weight="normal">·     created_at : timestamptz *</text>
+</g>
+</g>
+<g><title>ck_work_orders_actual_dates: CHECK (((actual_start IS NULL) OR (actual_end IS NULL) OR (actual_end &gt; actual_start)))
+ck_work_orders_downtime: CHECK (((downtime_hours IS NULL) OR (downtime_hours &gt;= (0)::numeric)))
+ck_work_orders_emergency_reason: CHECK ((((order_type)::text &lt;&gt; &#x27;Аварийная&#x27;::text) OR ((failure_reason IS NOT NULL) AND (btrim(failure_reason) &lt;&gt; &#x27;&#x27;::text))))
+ck_work_orders_number_format: CHECK (((number)::text ~ &#x27;^Z-[0-9]{4}-[0-9]{4}$&#x27;::text))
+ck_work_orders_planned_dates: CHECK (((planned_start IS NULL) OR (planned_end IS NULL) OR (planned_end &gt; planned_start)))
+ck_work_orders_priority: CHECK (((priority)::text = ANY ((ARRAY[&#x27;Низкий&#x27;::character varying, &#x27;Средний&#x27;::character varying, &#x27;Высокий&#x27;::character varying, &#x27;Критический&#x27;::character varying])::text[])))
+ck_work_orders_status: CHECK (((status)::text = ANY ((ARRAY[&#x27;Создана&#x27;::character varying, &#x27;Назначена&#x27;::character varying, &#x27;В работе&#x27;::character varying, &#x27;Ожидает материалов&#x27;::character varying, &#x27;Выполнена&#x27;::character varying, &#x27;Закрыта&#x27;::character varying, &#x27;Отменена&#x27;::character varying])::text[])))
+ck_work_orders_type: CHECK (((order_type)::text = ANY ((ARRAY[&#x27;Плановая&#x27;::character varying, &#x27;Аварийная&#x27;::character varying, &#x27;Текущая&#x27;::character varying])::text[])))
+fk_wo_assigned_to: FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL
+fk_wo_created_by: FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT
+fk_wo_crew: FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE SET NULL
+fk_wo_equipment: FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE RESTRICT
+fk_wo_schedule: FOREIGN KEY (schedule_id) REFERENCES maintenance_schedule(id) ON DELETE SET NULL
+fk_wo_type: FOREIGN KEY (maintenance_type_id) REFERENCES maintenance_types(id) ON DELETE RESTRICT
+uq_work_orders_number: UNIQUE (number)
+work_orders_pkey: PRIMARY KEY (id)</title><rect x="100" y="1130" width="690" height="495" fill="white" stroke="#34546e"/><rect x="100" y="1130" width="690" height="54" fill="#e6eff7"/>
+<text x="110" y="1150" font-size="16" font-weight="bold">work_orders</text>
+<text x="110" y="1171" font-size="16" font-weight="normal">Заявки на ремонт и ТО</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;work_orders_id_seq&#x27;::regclass)</title>
+<text x="110" y="1201" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>number: character varying(20); nullable=False; default=None</title>
+<text x="110" y="1220" font-size="16" font-weight="normal">UQ    number : varchar(20) *</text>
+</g>
+<g><title>order_type: character varying(20); nullable=False; default=&#x27;Текущая&#x27;::character varying</title>
+<text x="110" y="1239" font-size="16" font-weight="normal">·     order_type : varchar(20) *</text>
+</g>
+<g><title>equipment_id: bigint; nullable=False; default=None</title>
+<text x="110" y="1258" font-size="16" font-weight="normal">FK    equipment_id : bigint *</text>
+</g>
+<g><title>maintenance_type_id: bigint; nullable=True; default=None</title>
+<text x="110" y="1277" font-size="16" font-weight="normal">FK    maintenance_type_id : bigint ○</text>
+</g>
+<g><title>schedule_id: bigint; nullable=True; default=None</title>
+<text x="110" y="1296" font-size="16" font-weight="normal">FK    schedule_id : bigint ○</text>
+</g>
+<g><title>crew_id: bigint; nullable=True; default=None</title>
+<text x="110" y="1315" font-size="16" font-weight="normal">FK    crew_id : bigint ○</text>
+</g>
+<g><title>created_by: bigint; nullable=False; default=None</title>
+<text x="110" y="1334" font-size="16" font-weight="normal">FK    created_by : bigint *</text>
+</g>
+<g><title>assigned_to: bigint; nullable=True; default=None</title>
+<text x="110" y="1353" font-size="16" font-weight="normal">FK    assigned_to : bigint ○</text>
+</g>
+<g><title>priority: character varying(20); nullable=False; default=&#x27;Средний&#x27;::character varying</title>
+<text x="110" y="1372" font-size="16" font-weight="normal">·     priority : varchar(20) *</text>
+</g>
+<g><title>status: character varying(30); nullable=False; default=&#x27;Создана&#x27;::character varying</title>
+<text x="110" y="1391" font-size="16" font-weight="normal">·     status : varchar(30) *</text>
+</g>
+<g><title>title: character varying(200); nullable=False; default=None</title>
+<text x="110" y="1410" font-size="16" font-weight="normal">·     title : varchar(200) *</text>
+</g>
+<g><title>description: text; nullable=True; default=None</title>
+<text x="110" y="1429" font-size="16" font-weight="normal">·     description : text ○</text>
+</g>
+<g><title>failure_reason: text; nullable=True; default=None</title>
+<text x="110" y="1448" font-size="16" font-weight="normal">·     failure_reason : text ○</text>
+</g>
+<g><title>planned_start: date; nullable=True; default=None</title>
+<text x="110" y="1467" font-size="16" font-weight="normal">·     planned_start : date ○</text>
+</g>
+<g><title>planned_end: date; nullable=True; default=None</title>
+<text x="110" y="1486" font-size="16" font-weight="normal">·     planned_end : date ○</text>
+</g>
+<g><title>actual_start: timestamp with time zone; nullable=True; default=None</title>
+<text x="110" y="1505" font-size="16" font-weight="normal">·     actual_start : timestamptz ○</text>
+</g>
+<g><title>actual_end: timestamp with time zone; nullable=True; default=None</title>
+<text x="110" y="1524" font-size="16" font-weight="normal">·     actual_end : timestamptz ○</text>
+</g>
+<g><title>downtime_hours: numeric(10,2); nullable=True; default=None</title>
+<text x="110" y="1543" font-size="16" font-weight="normal">·     downtime_hours : numeric(10,2) ○</text>
+</g>
+<g><title>completion_report: text; nullable=True; default=None</title>
+<text x="110" y="1562" font-size="16" font-weight="normal">·     completion_report : text ○</text>
+</g>
+<g><title>closed_at: timestamp with time zone; nullable=True; default=None</title>
+<text x="110" y="1581" font-size="16" font-weight="normal">·     closed_at : timestamptz ○</text>
+</g>
+<g><title>created_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="110" y="1600" font-size="16" font-weight="normal">·     created_at : timestamptz *</text>
+</g>
+<g><title>updated_at: timestamp with time zone; nullable=False; default=now()</title>
+<text x="110" y="1619" font-size="16" font-weight="normal">·     updated_at : timestamptz *</text>
+</g>
+</g>
+<g><title>ck_workshops_name_not_blank: CHECK ((btrim((name)::text) &lt;&gt; &#x27;&#x27;::text))
+uq_workshops_code: UNIQUE (code)
+workshops_pkey: PRIMARY KEY (id)</title><rect x="100" y="364" width="690" height="115" fill="white" stroke="#34546e"/><rect x="100" y="364" width="690" height="54" fill="#e6eff7"/>
+<text x="110" y="384" font-size="16" font-weight="bold">workshops</text>
+<text x="110" y="405" font-size="16" font-weight="normal">Цеха</text>
+<g><title>id: bigint; nullable=False; default=nextval(&#x27;workshops_id_seq&#x27;::regclass)</title>
+<text x="110" y="435" font-size="16" font-weight="normal">PK    id : bigint *</text>
+</g>
+<g><title>code: character varying(20); nullable=False; default=None</title>
+<text x="110" y="454" font-size="16" font-weight="normal">UQ    code : varchar(20) *</text>
+</g>
+<g><title>name: character varying(100); nullable=False; default=None</title>
+<text x="110" y="473" font-size="16" font-weight="normal">·     name : varchar(100) *</text>
+</g>
+</g>
+</g></svg>
