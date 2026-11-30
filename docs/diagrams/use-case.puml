@@ -1,0 +1,184 @@
+@startuml use-case
+' ============================================================================
+'  ТОиР-Проф 2027 — Диаграмма вариантов использования (А.1)
+'  Рендер: java -jar tools/plantuml.jar -tpng use-case.puml
+' ============================================================================
+
+left to right direction
+skinparam dpi 150
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam nodesep 10
+skinparam ranksep 30
+skinparam linetype spline
+skinparam defaultFontSize 12
+skinparam defaultFontName "Segoe UI"
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+  FontSize 13
+  FontStyle bold
+}
+skinparam usecase {
+  BackgroundColor #EAF2FB
+  BorderColor #2F5597
+  FontColor #1F3864
+  FontSize 11
+}
+skinparam package {
+  BackgroundColor #FBFCFE
+  BorderColor #8EA9DB
+  FontColor #1F3864
+  FontStyle bold
+}
+
+actor "Администратор"           as Admin
+actor "Инженер по ТОиР"         as Engineer
+actor "Мастер цеха"             as Master
+actor "Член ремонтной\nбригады" as CrewMember
+actor "Руководитель"            as Manager
+
+package "ТОиР-Проф" {
+
+  package "Доступ и администрирование" {
+    usecase "Авторизоваться\n(email + пароль)"     as UC_Login
+    usecase "Управлять\nпользователями"            as UC_Users
+    usecase "Управлять ролями\nи правами доступа"  as UC_Roles
+    usecase "Просматривать\nжурнал операций"       as UC_Log
+    usecase "Проверить блокировку\nучётной записи" as UC_CheckBlock
+  }
+
+  package "Оборудование" {
+    usecase "Просматривать\nоборудование"     as UC_EquipList
+    usecase "Добавить\nоборудование"          as UC_EquipCreate
+    usecase "Редактировать\nоборудование"     as UC_EquipEdit
+    usecase "Удалить\nоборудование"           as UC_EquipDelete
+    usecase "Изменить статус\nоборудования"   as UC_EquipStatus
+    usecase "Просматривать историю\nстатусов" as UC_EquipHistory
+  }
+
+  package "Справочники и материалы" {
+    usecase "Вести справочник\nвидов ТО"              as UC_TypeRef
+    usecase "Вести справочник\nбригад"                as UC_CrewRef
+    usecase "Вести справочник\nматериалов"            as UC_MatRef
+    usecase "Оформить поступление\nматериалов"        as UC_MatReceipt
+    usecase "Контролировать остатки\nи минимальный запас" as UC_MatStock
+  }
+
+  package "График планового ТО" {
+    usecase "Просматривать\nграфик ТО"        as UC_SchedView
+    usecase "Создать запись\nграфика"         as UC_SchedCreate
+    usecase "Скорректировать\nзапись графика" as UC_SchedEdit
+    usecase "Создать заявку\nиз графика"      as UC_SchedOrder
+    usecase "Контролировать\nпросроченные ТО" as UC_SchedOverdue
+  }
+
+  package "Заявки: оформление" {
+    usecase "Просматривать\nзаявки"                as UC_WOView
+    usecase "Создать плановую\nзаявку"             as UC_WOPlan
+    usecase "Создать аварийную\nзаявку"            as UC_WOEmerg
+    usecase "Создать текущую\nзаявку"              as UC_WOCurrent
+    usecase "Указать причину\nотказа"              as UC_WOReason
+    usecase "Назначить бригаду\nна заявку"         as UC_WOAssign
+    usecase "Проверить загруженность\nбригады"     as UC_WOCheckLoad
+  }
+
+  package "Заявки: исполнение" {
+    usecase "Начать работы\nпо заявке"                  as UC_WOStart
+    usecase "Завершить работы"                          as UC_WOFinish
+    usecase "Закрыть заявку"                            as UC_WOClose
+    usecase "Отменить заявку"                           as UC_WOCancel
+    usecase "Проверить отсутствие\nфактического начала" as UC_CheckStart
+    usecase "Списать материалы\nпо заявке"              as UC_WOMaterials
+    usecase "Рассчитать время\nпростоя"                 as UC_WODowntime
+  }
+
+  package "Бригады, отчёты, аналитика" {
+    usecase "Управлять составом\nбригады"         as UC_CrewMembers
+    usecase "Анализировать\nзагруженность бригад" as UC_CrewLoad
+    usecase "Формировать отчёт\nпо цеху за период" as UC_Report
+    usecase "Экспортировать отчёт\n(PDF / Excel)" as UC_Export
+    usecase "Просматривать\nKPI-дашборд"          as UC_KPI
+    usecase "Анализировать простои\nи причины отказов" as UC_DowntimeAnalysis
+  }
+}
+
+' --- Связи акторов с вариантами использования --------------------------------
+Admin      --> UC_Login
+Admin      --> UC_Users
+Admin      --> UC_Roles
+Admin      --> UC_Log
+Admin      --> UC_EquipCreate
+Admin      --> UC_EquipEdit
+Admin      --> UC_EquipDelete
+Admin      --> UC_TypeRef
+Admin      --> UC_MatRef
+Admin      --> UC_MatReceipt
+Admin      --> UC_CrewRef
+
+Engineer   --> UC_Login
+Engineer   --> UC_EquipList
+Engineer   --> UC_EquipEdit
+Engineer   --> UC_EquipHistory
+Engineer   --> UC_TypeRef
+Engineer   --> UC_MatRef
+Engineer   --> UC_MatStock
+Engineer   --> UC_SchedView
+Engineer   --> UC_SchedCreate
+Engineer   --> UC_SchedEdit
+Engineer   --> UC_SchedOrder
+Engineer   --> UC_SchedOverdue
+Engineer   --> UC_WOView
+Engineer   --> UC_WOPlan
+Engineer   --> UC_CrewLoad
+
+Master     --> UC_Login
+Master     --> UC_EquipList
+Master     --> UC_EquipCreate
+Master     --> UC_EquipEdit
+Master     --> UC_EquipStatus
+Master     --> UC_EquipHistory
+Master     --> UC_SchedView
+Master     --> UC_SchedEdit
+Master     --> UC_SchedOrder
+Master     --> UC_WOView
+Master     --> UC_WOPlan
+Master     --> UC_WOEmerg
+Master     --> UC_WOCurrent
+Master     --> UC_WOAssign
+Master     --> UC_WOClose
+Master     --> UC_WOCancel
+Master     --> UC_WOMaterials
+Master     --> UC_MatReceipt
+Master     --> UC_CrewMembers
+
+CrewMember --> UC_Login
+CrewMember --> UC_WOView
+CrewMember --> UC_WOStart
+CrewMember --> UC_WOFinish
+CrewMember --> UC_WOMaterials
+
+Manager    --> UC_Login
+Manager    --> UC_EquipList
+Manager    --> UC_EquipHistory
+Manager    --> UC_SchedView
+Manager    --> UC_WOView
+Manager    --> UC_Log
+Manager    --> UC_Report
+Manager    --> UC_KPI
+Manager    --> UC_DowntimeAnalysis
+Manager    --> UC_CrewLoad
+
+' --- Отношения include / extend ---------------------------------------------
+UC_Login              ..> UC_CheckBlock    : <<include>>
+UC_WOEmerg            ..> UC_WOReason      : <<include>>
+UC_WOAssign           ..> UC_WOCheckLoad   : <<include>>
+UC_WOClose            ..> UC_WODowntime    : <<include>>
+UC_WOCancel           ..> UC_CheckStart    : <<include>>
+UC_SchedOrder         ..> UC_WOPlan        : <<include>>
+UC_WOFinish           ..> UC_WOMaterials   : <<extend>>
+UC_Export             ..> UC_Report        : <<extend>>
+UC_SchedOverdue       ..> UC_SchedView     : <<extend>>
+
+@enduml

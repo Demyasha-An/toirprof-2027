@@ -1,0 +1,294 @@
+@startuml class-diagram
+' ============================================================================
+'  ТОиР-Проф 2027 — Диаграмма классов предметной области (А.3)
+'  14 классов = 14 таблиц схемы db/sql/01_schema.sql
+'  Рендер: java -jar tools/plantuml.jar -tpng class-diagram.puml
+' ============================================================================
+
+skinparam dpi 150
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam defaultFontName "Segoe UI"
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classFontSize 13
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #2F5597
+skinparam classHeaderBackgroundColor #DCE6F2
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 55
+skinparam ArrowColor #1F3864
+skinparam noteBackgroundColor #FFF6D9
+skinparam noteBorderColor #BF9000
+
+hide empty members
+hide circle
+hide methods
+
+title Диаграмма классов предметной области «ТОиР-Проф»
+
+' ============================================================================
+'  Справочники
+' ============================================================================
+package "Справочники" {
+
+  class Role <<справочник>> {
+    + id : bigint {PK}
+    + code : varchar(30) {UQ}
+    + name : varchar(60)
+    + description : text
+  }
+
+  class Workshop <<справочник>> {
+    + id : bigint {PK}
+    + code : varchar(20) {UQ}
+    + name : varchar(100)
+  }
+
+  class MaintenanceType <<справочник>> {
+    + id : bigint {PK}
+    + code : varchar(20) {UQ}
+    + name : varchar(120)
+    + description : text
+    + interval_days : integer
+    + interval_hours : integer
+    + planned_duration_hours : numeric(6,2)
+    + requires_shutdown : boolean
+    + is_active : boolean
+  }
+}
+
+' ============================================================================
+'  Пользователи и бригады
+' ============================================================================
+package "Пользователи и бригады" {
+
+  class User <<пользователь>> {
+    + id : bigint {PK}
+    + email : varchar(120) {UQ}
+    + phone : varchar(20) {UQ}
+    + last_name : varchar(60)
+    + first_name : varchar(60)
+    + middle_name : varchar(60)
+    + password_hash : varchar(200)
+    + role_id : bigint {FK}
+    + workshop_id : bigint {FK}
+    + birth_date : date
+    + is_active : boolean
+    + registered_at : timestamptz
+    + created_at : timestamptz
+    + updated_at : timestamptz
+  }
+
+  class Crew <<бригада>> {
+    + id : bigint {PK}
+    + code : varchar(20) {UQ}
+    + name : varchar(100)
+    + specialty : varchar(80)
+    + workshop_id : bigint {FK}
+    + is_active : boolean
+    + created_at : timestamptz
+  }
+
+  class CrewMember <<состав бригады>> {
+    + id : bigint {PK}
+    + crew_id : bigint {FK}
+    + user_id : bigint {FK}
+    + joined_at : date
+  }
+}
+
+' ============================================================================
+'  Оборудование
+' ============================================================================
+package "Оборудование" {
+
+  class Equipment <<оборудование>> {
+    + id : bigint {PK}
+    + inventory_number : varchar(30) {UQ}
+    + name : varchar(150)
+    + model : varchar(100)
+    + serial_number : varchar(60)
+    + manufacturer : varchar(120)
+    + workshop_id : bigint {FK}
+    + commission_date : date
+    + start_date : date
+    + decommission_date : date
+    + status : varchar(40)
+    + criticality : smallint
+    + warranty_until : date
+    + passport_url : varchar(300)
+    + notes : text
+    + created_at : timestamptz
+    + updated_at : timestamptz
+    + created_by : bigint {FK}
+    + updated_by : bigint {FK}
+  }
+
+  class EquipmentStatusHistory <<история статусов>> {
+    + id : bigint {PK}
+    + equipment_id : bigint {FK}
+    + status : varchar(40)
+    + changed_at : timestamptz
+    + changed_by : bigint {FK}
+    + reason : text
+  }
+}
+
+' ============================================================================
+'  Заявки и график ТО
+' ============================================================================
+package "Заявки и график ТО" {
+
+  class MaintenanceSchedule <<запись графика>> {
+    + id : bigint {PK}
+    + equipment_id : bigint {FK}
+    + maintenance_type_id : bigint {FK}
+    + planned_date : date
+    + status : varchar(30)
+    + crew_id : bigint {FK}
+    + completed_date : date
+    + work_order_id : bigint {FK}
+    + notes : text
+    + created_at : timestamptz
+    + updated_at : timestamptz
+  }
+
+  class WorkOrder <<заявка>> {
+    + id : bigint {PK}
+    + number : varchar(20) {UQ}
+    + order_type : varchar(20)
+    + equipment_id : bigint {FK}
+    + maintenance_type_id : bigint {FK}
+    + schedule_id : bigint {FK}
+    + crew_id : bigint {FK}
+    + created_by : bigint {FK}
+    + assigned_to : bigint {FK}
+    + priority : varchar(20)
+    + status : varchar(30)
+    + title : varchar(200)
+    + description : text
+    + failure_reason : text
+    + planned_start : date
+    + planned_end : date
+    + actual_start : timestamptz
+    + actual_end : timestamptz
+    + downtime_hours : numeric(10,2)
+    + completion_report : text
+    + closed_at : timestamptz
+    + created_at : timestamptz
+    + updated_at : timestamptz
+  }
+}
+
+' ============================================================================
+'  Материалы
+' ============================================================================
+package "Материалы" {
+
+  class Material <<материал>> {
+    + id : bigint {PK}
+    + sku : varchar(30) {UQ}
+    + name : varchar(150)
+    + unit : varchar(20)
+    + stock : numeric(14,2)
+    + min_stock : numeric(14,2)
+    + location : varchar(120)
+    + price : numeric(14,2)
+    + supplier : varchar(150)
+    + is_active : boolean
+    + created_at : timestamptz
+    + updated_at : timestamptz
+  }
+
+  class WorkOrderMaterial <<списание>> {
+    + id : bigint {PK}
+    + work_order_id : bigint {FK}
+    + material_id : bigint {FK}
+    + quantity : numeric(14,2)
+    + unit_price : numeric(14,2)
+    + cost : numeric(14,2) {derived}
+    + created_at : timestamptz
+  }
+}
+
+' ============================================================================
+'  Служебные
+' ============================================================================
+package "Служебные" {
+
+  class OperationLog <<журнал операций>> {
+    + id : bigint {PK}
+    + user_id : bigint {FK}
+    + table_name : varchar(60)
+    + record_id : bigint
+    + operation : varchar(10)
+    + old_values : jsonb
+    + new_values : jsonb
+    + created_at : timestamptz
+  }
+
+  class WorkOrderCounter <<счётчик номеров>> {
+    + year : smallint {PK}
+    + last_value : integer
+  }
+}
+
+' ============================================================================
+'  Ассоциации и кратности
+' ============================================================================
+Role "1" -- "0..*" User : назначается >
+Workshop "1" -- "0..*" User : цех мастера >
+Workshop "1" -- "0..*" Equipment : размещено в >
+Workshop "1" -- "0..*" Crew : закреплена за >
+
+User "1" -- "0..*" CrewMember : входит в >
+Crew "1" *-- "1..*" CrewMember : состоит из >
+
+Equipment "1" *-- "0..*" EquipmentStatusHistory : имеет историю >
+Equipment "1" -- "0..*" MaintenanceSchedule : включено в график >
+Equipment "1" -- "0..*" WorkOrder : обслуживается по >
+
+MaintenanceType "1" -- "0..*" MaintenanceSchedule : определяет вид ТО >
+MaintenanceType "1" -- "0..*" WorkOrder : вид работ >
+
+MaintenanceSchedule "0..1" -- "0..1" WorkOrder : порождает >
+
+Crew "1" -- "0..*" WorkOrder : выполняет >
+User "1" -- "0..*" WorkOrder : создал >
+User "0..1" -- "0..*" WorkOrder : назначен исполнителем >
+User "0..1" -- "0..*" Equipment : создал / изменил >
+
+WorkOrder "1" *-- "0..*" WorkOrderMaterial : включает списание >
+Material "1" -- "0..*" WorkOrderMaterial : используется в >
+
+User "1" -- "0..*" OperationLog : совершает действия >
+
+WorkOrder ..> WorkOrderCounter : «нумеруется по счётчику»
+
+note bottom of WorkOrder
+  Номер Z-YYYY-XXXX, тип: Плановая / Аварийная / Текущая,
+  статусы: Создана → Назначена → В работе → Ожидает материалов
+  → Выполнена → Закрыта / Отменена.
+  Для аварийной заявки failure_reason обязателен.
+end note
+
+note bottom of WorkOrderMaterial
+  unit_price копируется на момент списания,
+  cost = quantity * unit_price (GENERATED ALWAYS).
+end note
+
+note bottom of Equipment
+  commission_date <= start_date <= CURRENT_DATE;
+  decommission_date > commission_date.
+end note
+
+legend right
+  {PK} — первичный ключ
+  {UQ} — уникальное ограничение
+  {FK} — внешний ключ
+  {derived} — вычисляемый столбец (GENERATED ALWAYS)
+end legend
+
+@enduml

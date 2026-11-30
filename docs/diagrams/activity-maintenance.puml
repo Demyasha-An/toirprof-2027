@@ -1,0 +1,70 @@
+@startuml activity-maintenance
+' ============================================================================
+'  ТОиР-Проф 2027 — Диаграмма деятельности: планирование и выполнение ТО (А.2)
+'  Рендер: java -jar tools/plantuml.jar -tpng activity-maintenance.puml
+' ============================================================================
+
+skinparam dpi 150
+skinparam conditionStyle inside
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam defaultFontName "Segoe UI"
+skinparam ActivityBackgroundColor #EAF2FB
+skinparam ActivityBorderColor #2F5597
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #BF9000
+skinparam ArrowColor #1F3864
+skinparam noteBackgroundColor #FFF6D9
+skinparam noteBorderColor #BF9000
+
+title Планирование и выполнение планового ТО
+
+start
+
+:Инженер по ТОиР открывает график ТО;
+
+:Выбрать единицу оборудования;
+
+:Выбрать вид ТО\n(TO-1, TO-2, TO-3, TO-4, TP, KR);
+
+if (ТО данного вида\nвыполнялось ранее?) then (да)
+  :Взять дату последнего\nвыполненного ТО;
+else (нет)
+  :Взять дату ввода\nв эксплуатацию;
+endif
+
+if (Периодичность задана\nв днях?) then (да)
+  :Рассчитать плановую дату =\nбаза + interval_days;
+else (нет)
+  :Вид ТО выполняется «по факту»:\nдату назначает инженер;
+endif
+
+:Создать запись графика\n(статус «Запланировано»);
+
+:Ожидание наступления\nплановой даты;
+
+if (Запись просрочена?\nплановая дата прошла) then (да)
+  :Присвоить статус «Просрочено»;
+  :Уведомить инженера\nи мастера цеха;
+else (нет)
+endif
+
+:Создать заявку из записи графика\n(тип «Плановая»);
+:Назначить бригаду,\nстатус записи «Назначено»;
+
+if (Требуется остановка\nоборудования?) then (да)
+  :Согласовать остановку\nс мастером цеха;
+  :Остановить оборудование\n(статус «В простое»);
+else (нет)
+endif
+
+:Выполнить ТО по регламенту\nвида обслуживания;
+:Отметить выполнение в графике\n(статус «Выполнено», completed_date);
+:Вернуть оборудование в работу\n(статус «В работе»);
+
+:Рассчитать дату следующего ТО\n(get_next_maintenance_date);
+:Записать историю статусов\nи операцию в журнал;
+
+stop
+
+@enduml
