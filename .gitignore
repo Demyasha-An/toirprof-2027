@@ -21,6 +21,10 @@ dist-ssr/
 .env
 .env.*
 !.env.example
+# Явно: секрет БД не должен попасть в Git ни из корня, ни из db/
+db/.env
+db/.env.*
+!db/.env.example
 
 # Build
 build/
@@ -43,6 +47,12 @@ tmp/
 # OS
 Thumbs.db
 Desktop.ini
+.DS_Store
+
+# Резервные копии и служебные файлы, которые создаются локально
+*.bak
+*.bak-*
+*.pid
 
 # Reports and generated
 reports/generated/

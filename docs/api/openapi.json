@@ -3384,7 +3384,7 @@
           "Work orders"
         ],
         "summary": "Сменить статус заявки",
-        "description": "Перевод по матрице переходов; недопустимый переход → 409.",
+        "description": "Перевод по матрице переходов; недопустимый переход → 409. Переходы «В работе»/«Назначена»/«Закрыта» выполняют те же действия, что /start, /crew и /close; «Выполнена» — только через /complete (отчёт и списание).",
         "operationId": "change_status_api_work_orders__order_id__status_patch",
         "security": [
           {
@@ -3424,7 +3424,7 @@
             }
           },
           "409": {
-            "description": "Недопустимый переход / отмена после начала"
+            "description": "Недопустимый переход / отмена после начала / нет бригады / закрытие без отчёта / попытка обойти complete"
           },
           "422": {
             "description": "Validation Error",
@@ -3506,7 +3506,7 @@
           "Work orders"
         ],
         "summary": "Начать работы",
-        "description": "Фактическое начало, статус → «В работе».",
+        "description": "Фактическое начало, статус → «В работе». Member — только назначенный исполнитель или участник назначенной бригады.",
         "operationId": "start_work_api_work_orders__order_id__start_post",
         "security": [
           {
@@ -3554,7 +3554,7 @@
           "Work orders"
         ],
         "summary": "Завершить работы",
-        "description": "Факт-окончание, отчёт, списание материалов [{materialId, quantity}]. Недостаток остатка → 409 с указанием материала.",
+        "description": "Факт-окончание, отчёт, списание материалов [{materialId, quantity}]. Недостаток остатка → 409 с указанием материала. Member — только назначенный исполнитель или участник назначенной бригады.",
         "operationId": "complete_work_api_work_orders__order_id__complete_post",
         "security": [
           {
@@ -3592,6 +3592,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Заявка не назначена пользователю или его бригаде"
           },
           "409": {
             "description": "Недостаточно материала на складе"
@@ -4266,7 +4269,7 @@
           "Events"
         ],
         "summary": "Поток событий (SSE)",
-        "description": "Server-Sent Events: `work_order.created`, `work_order.status_changed`, `equipment.status_changed`, `schedule.updated`, `material.low_stock`. Heartbeat — `event: ping` каждые 15 секунд. Авторизация: `?token=<JWT>` или `Authorization: Bearer`.",
+        "description": "Server-Sent Events: `work_order.created`, `work_order.status_changed`, `equipment.status_changed`, `schedule.updated`, `material.low_stock`. События фильтруются по цеху пользователя: мастер и член бригады не видят изменения других цехов. Heartbeat — `event: ping` каждые 15 секунд. Авторизация: `Authorization: Bearer` или `?token=<JWT>`; query-токен проверяется так же, как заголовок.",
         "operationId": "dashboard_events_api_dashboard_events_get",
         "parameters": [
           {
@@ -4276,7 +4279,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 4096
                 },
                 {
                   "type": "null"

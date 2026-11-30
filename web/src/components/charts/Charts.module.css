@@ -1,0 +1,213 @@
+/** Общие стили графиков: рамка, легенда, подсказка. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-4) 0;
+}
+
+.headings {
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.subtitle {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.actions {
+  display: flex;
+  gap: var(--sp-1);
+  flex: none;
+}
+
+.body {
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  min-width: 0;
+  flex: 1 1 auto;
+  container-type: inline-size;
+}
+
+.chartArea {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 40%);
+  gap: var(--sp-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.emptyWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer {
+  padding: var(--sp-2) var(--sp-4) var(--sp-3);
+  border-top: 1px solid var(--c-border);
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+/* ------------------------------ Легенда ---------------------------------- */
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  color: var(--c-text-2);
+  cursor: default;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.legendItem--clickable {
+  cursor: pointer;
+}
+
+.legendItem--clickable:hover,
+.legendItem:hover {
+  background: var(--c-surface-2);
+  border-color: var(--c-border);
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 2px;
+}
+
+.legendLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.legendValue {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.legendShare {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* ------------------------------ Тултип ----------------------------------- */
+
+.tooltip {
+  min-width: 140px;
+  padding: var(--sp-2) var(--sp-3);
+  background: rgba(15, 28, 46, 0.95);
+  color: #f8fafc;
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-md);
+  font-size: var(--fs-sm);
+  pointer-events: none;
+}
+
+.tooltipTitle {
+  font-weight: 650;
+  margin-bottom: 3px;
+  font-size: var(--fs-sm);
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #cbd5e1;
+}
+
+.tooltipRow + .tooltipRow {
+  margin-top: 2px;
+}
+
+.tooltipDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.tooltipValue {
+  margin-left: auto;
+  padding-left: var(--sp-3);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* ------------------------------ Оси/сетка -------------------------------- */
+
+.axisTick {
+  font-size: 11px;
+  fill: var(--c-text-muted);
+}
+
+@media (max-width: 640px) {
+  .chartArea {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Узкая карточка (например, col-3 дашборда): легенда уходит под график. */
+@container (max-width: 440px) {
+  .chartArea {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .legend {
+    max-height: 148px;
+    overflow-y: auto;
+  }
+
+  .legendShare {
+    display: none;
+  }
+}

@@ -1,0 +1,119 @@
+.shell {
+  min-height: 100vh;
+  background: var(--c-bg);
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--c-surface);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-md);
+}
+
+.skip:focus {
+  left: var(--sp-3);
+  top: var(--sp-3);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin-left: var(--sidebar-w);
+  min-width: 0;
+  transition: margin-left var(--transition-slow);
+}
+
+.shell[data-collapsed='true'] .main {
+  margin-left: var(--sidebar-w-collapsed);
+}
+
+.content {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--sp-4) var(--sp-6) 0;
+  min-width: 0;
+  outline: none;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  max-width: var(--content-max);
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--sp-3) var(--sp-6) var(--sp-4);
+  font-size: var(--fs-xs);
+  color: var(--c-text-soft);
+}
+
+.footerMeta {
+  color: var(--c-text-soft);
+}
+
+.backdrop {
+  display: none;
+}
+
+.offline {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  max-width: var(--content-max);
+  width: calc(100% - var(--sp-6) * 2);
+  margin: var(--sp-3) auto 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--c-warning-border, #f0c36d);
+  border-radius: var(--r-sm);
+  background: #fffaf0;
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+}
+
+.offline > span {
+  flex: 1 1 auto;
+  min-width: 200px;
+}
+
+.offline button {
+  margin-left: auto;
+}
+
+@media (max-width: 1023px) {
+  .main,
+  .shell[data-collapsed='true'] .main {
+    margin-left: 0;
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-sidebar) - 1);
+    border: 0;
+    background: rgba(11, 20, 35, 0.45);
+    backdrop-filter: blur(1px);
+    animation: fade-in 160ms ease;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 767px) {
+  .content {
+    padding: var(--sp-3) var(--sp-3) 0;
+  }
+
+  .footer {
+    padding: var(--sp-3);
+  }
+}

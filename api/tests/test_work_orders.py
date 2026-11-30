@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
-from sqlalchemy import select
+from datetime import datetime, timedelta, timezone
 
-from app.models import Equipment, Material, Workshop
+from sqlalchemy import select, update
+
+from app.models import Equipment, Material, User, WorkOrder, Workshop
 from tests.conftest import auth_headers, login
 
 
@@ -226,6 +228,101 @@ def test_close_before_complete_returns_409(client, admin_headers):
     assert response.status_code == 409
 
 
+def test_status_patch_cannot_bypass_complete(client, admin_headers):
+    """PATCH /status не переводит в «Выполнена» в обход списания и отчёта."""
+    wid = _new_planned(client, admin_headers)
+    client.post(f"/api/work-orders/{wid}/crew", json={"crewId": 1}, headers=admin_headers)
+    client.post(f"/api/work-orders/{wid}/start", headers=admin_headers)
+
+    response = client.patch(
+        f"/api/work-orders/{wid}/status",
+        json={"status": "Выполнена"},
+        headers=admin_headers,
+    )
+    assert response.status_code == 409
+    assert "complete" in response.json()["message"]
+
+    detail = client.get(f"/api/work-orders/{wid}", headers=admin_headers).json()["data"]
+    assert detail["status"] == "В работе"
+    assert detail["actualEnd"] is None
+    assert detail["materials"] == []
+
+
+def test_status_patch_to_in_work_uses_start_semantics(client, admin_headers):
+    """PATCH /status → «В работе» выставляет фактическое начало, как /start."""
+    wid = _new_planned(client, admin_headers)
+    client.post(f"/api/work-orders/{wid}/crew", json={"crewId": 1}, headers=admin_headers)
+
+    response = client.patch(
+        f"/api/work-orders/{wid}/status",
+        json={"status": "В работе"},
+        headers=admin_headers,
+    )
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["status"] == "В работе"
+    assert data["actualStart"] is not None
+
+
+def test_status_patch_to_assigned_requires_crew(client, admin_headers):
+    """PATCH /status → «Назначена» без выбранной бригады запрещён."""
+    wid = _new_planned(client, admin_headers)
+    response = client.patch(
+        f"/api/work-orders/{wid}/status",
+        json={"status": "Назначена"},
+        headers=admin_headers,
+    )
+    assert response.status_code == 409
+    assert "/crew" in response.json()["message"]
+
+
+def test_status_patch_close_uses_close_checks(client, admin_headers, db_session):
+    """PATCH /status → «Закрыта» требует отчёт, как специализированный /close."""
+    wid = _new_planned(client, admin_headers)
+    client.post(f"/api/work-orders/{wid}/crew", json={"crewId": 1}, headers=admin_headers)
+    started = client.post(f"/api/work-orders/{wid}/start", headers=admin_headers)
+    assert started.status_code == 200
+
+    # Имитируем «Выполнена» без отчёта (так мог оставить старый дефект).
+    db_session.execute(
+        update(WorkOrder)
+        .where(WorkOrder.id == wid)
+        .values(
+            status="Выполнена",
+            actual_end=datetime.now(timezone.utc) + timedelta(seconds=1),
+        )
+    )
+    db_session.flush()
+
+    response = client.patch(
+        f"/api/work-orders/{wid}/status",
+        json={"status": "Закрыта"},
+        headers=admin_headers,
+    )
+    assert response.status_code == 409
+    assert "отчёт" in response.json()["message"]
+
+
+def test_status_patch_close_success_after_complete(client, admin_headers):
+    """После /complete общий переход в «Закрыта» проходит и ставит closedAt."""
+    wid = _new_planned(client, admin_headers)
+    client.post(f"/api/work-orders/{wid}/crew", json={"crewId": 1}, headers=admin_headers)
+    client.post(f"/api/work-orders/{wid}/start", headers=admin_headers)
+    client.post(
+        f"/api/work-orders/{wid}/complete",
+        json={"completionReport": "Работы выполнены"},
+        headers=admin_headers,
+    )
+
+    response = client.patch(
+        f"/api/work-orders/{wid}/status",
+        json={"status": "Закрыта"},
+        headers=admin_headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["data"]["closedAt"] is not None
+
+
 def test_assign_crew_conflict_returns_409(client, admin_headers):
     """Пересечение интервалов одной бригады — 409."""
     first = _new_planned(
@@ -328,6 +425,66 @@ def test_master_sees_only_own_workshop(client, master_headers, db_session):
     items = response.json()["data"]["items"]
     assert items
     assert all(item["workshopId"] == own for item in items)
+
+
+def test_crew_member_can_start_and_complete_assigned_crew_order(client, admin_headers):
+    """Член назначенной бригады начинает и завершает заявку."""
+    wid = _new_planned(
+        client, admin_headers, plannedStart="2027-05-01", plannedEnd="2027-05-03"
+    )
+    client.post(f"/api/work-orders/{wid}/crew", json={"crewId": 1}, headers=admin_headers)
+    crew_headers = auth_headers(login(client, "kuznetsov@pmz.ru"))
+
+    started = client.post(f"/api/work-orders/{wid}/start", headers=crew_headers)
+    assert started.status_code == 200
+    assert started.json()["data"]["status"] == "В работе"
+
+    completed = client.post(
+        f"/api/work-orders/{wid}/complete",
+        json={"completionReport": "Работы выполнены бригадой"},
+        headers=crew_headers,
+    )
+    assert completed.status_code == 200
+    assert completed.json()["data"]["status"] == "Выполнена"
+
+
+def test_crew_member_of_other_crew_gets_403(client, admin_headers):
+    """Член чужой бригады не может начать/завершить назначенную заявку."""
+    wid = _new_planned(
+        client, admin_headers, plannedStart="2027-05-10", plannedEnd="2027-05-12"
+    )
+    client.post(f"/api/work-orders/{wid}/crew", json={"crewId": 1}, headers=admin_headers)
+    foreign_headers = auth_headers(login(client, "sokolov@pmz.ru"))  # бригада №2
+
+    started = client.post(f"/api/work-orders/{wid}/start", headers=foreign_headers)
+    assert started.status_code == 403
+    assert "не назначена" in started.json()["message"]
+
+    completed = client.post(
+        f"/api/work-orders/{wid}/complete",
+        json={"completionReport": "Попытка"},
+        headers=foreign_headers,
+    )
+    assert completed.status_code == 403
+
+
+def test_crew_member_assigned_personally_can_start(client, admin_headers, db_session):
+    """Явно назначенный пользователь (assignedTo) может работать вне своей бригады."""
+    kuznetsov = db_session.execute(
+        select(User).where(User.email == "kuznetsov@pmz.ru")
+    ).scalar_one()
+    wid = _new_planned(
+        client, admin_headers, plannedStart="2027-05-15", plannedEnd="2027-05-17"
+    )
+    client.post(
+        f"/api/work-orders/{wid}/crew",
+        json={"crewId": 2, "assignedTo": kuznetsov.id},
+        headers=admin_headers,
+    )
+    crew_headers = auth_headers(login(client, "kuznetsov@pmz.ru"))
+
+    response = client.post(f"/api/work-orders/{wid}/start", headers=crew_headers)
+    assert response.status_code == 200
 
 
 def test_create_without_token_returns_401(client):

@@ -7,7 +7,7 @@
 >
 > Обозначения статусов:
 > - **готово** — эндпоинт реально отвечает на запущенном API (проверено и/или
->   покрыт тестом). На Milestone 3 собрано и проходит **131 тест**.
+>   покрыт тестом). На текущем снимке собрано и проходит **151 тест**.
 > - **ПЛАНИРУЕТСЯ** — описан в референсе `reference/06-Референс/api/openapi.yaml`
 >   и/или `PLAN.md`, но в коде отсутствует.
 
@@ -17,8 +17,8 @@
 - Сверх Milestone 2 добавлены: отчёты PDF/XLSX с временной ссылкой
   (`/api/reports*`), SSE-поток (`/api/dashboard/events`), rate limit → `429`,
   самостоятельная регистрация `POST /api/auth/register`.
-- Тесты: `tests/` — **131 passed** (в т.ч. `test_reports`, `test_events`,
-  `test_ratelimit`, `test_register`).
+- Тесты: `tests/` — **151 passed** (в т.ч. `test_reports`, `test_events`,
+  `test_work_orders`, `test_analytics`, `test_ratelimit`, `test_register`).
 - Публичная схема: `docs/api/openapi.json` (51 путь / 71 операция).
 - Функциональных пробелов P0/P1 не осталось; см. §6 (только P2 и ограничения
   реализации: один воркер, состояние лимитера/отчётов/SSE — в памяти процесса).
@@ -41,8 +41,8 @@
 | Версия API | `0.1.0` (`APP_VERSION` в `app/main.py`) |
 | CORS | `CORS_ORIGINS` по умолчанию `http://localhost:5173,http://127.0.0.1:5173`; `allow_credentials=true`, все методы, все заголовки |
 | Rate limit | `RATE_LIMIT_ENABLED` (default **true**), `RATE_LIMIT_PER_MINUTE` (default **120**); окно 60 с на клиента; превышение → `429` + `Retry-After` |
-| Отчёты | `REPORT_TTL_SECONDS` (default **15 с**), каталог файлов `api/var/reports` (`REPORT_DIR`) |
-| SSE | `SSE_HEARTBEAT_SECONDS` (default **15 с**) |
+| Отчёты | `REPORT_TTL_SECONDS` (default **15 с**; TTL стартует после записи файла), каталог файлов `api/var/reports` (`REPORT_DIR`) |
+| SSE | `SSE_HEARTBEAT_SECONDS` (default **15 с**); поток фильтруется по цеху пользователя |
 
 > **Важно про `openapi.json`.** Официальные ответы FastAPI в файле помечены как
 > `422 HTTPValidationError`, но **фактически** любая ошибка валидации запроса
@@ -63,7 +63,9 @@ Authorization: Bearer <accessToken>
 ```
 - Все эндпоинты, кроме `GET /api/health`, `POST /api/auth/login`,
   `POST /api/auth/register` и `GET /api/reports/download/{token}`,
-  требуют токен. SSE-поток принимает токен также в `?token=`.
+  требуют токен. SSE-поток принимает токен также в `?token=`; query-токен
+  проверяется той же функцией, что и заголовок (подпись, срок, активность
+  пользователя), при наличии `Authorization: Bearer` заголовок приоритетнее.
 - Токен — JWT, алгоритм **HS256**, передаётся как есть после `Bearer `.
 - Неверный/просроченный/отсутствующий токен → **401** (см. §3).
 
@@ -144,13 +146,13 @@ Authorization: Bearer <accessToken>
 | 401 | `INVALID_CREDENTIALS` | неверный email/пароль при логине | `null` |
 | 401 | `TOKEN_EXPIRED` | срок JWT истёк | `null` |
 | 401 | `INVALID_TOKEN` | токен битый / нет `sub` / неверная подпись | `null` |
-| 403 | `FORBIDDEN` | роль не та; мастер чужого цеха; у мастера нет цеха | `null` |
+| 403 | `FORBIDDEN` | роль не та; мастер чужого цеха; у мастера нет цеха; `crew_member` на заявке, не назначенной ему или его бригаде (`start`/`complete`) | `null` |
 | 403 | `USER_DISABLED` | `is_active=false` | `null` |
 | 404 | `NOT_FOUND` | объект по id не найден: оборудование, вид ТО, материал, бригада, пользователь, запись графика, заявка, заявка по номеру, **неизвестный токен отчёта** | `null` |
 | 404 | `HTTP_404` | роут не найден (fallback Starlette) | `null` |
 | 405 | `HTTP_405` | метод не поддерживается на пути | `null` |
-| 409 | `CONFLICT` | UNIQUE/FK/CHECK БД; бизнес-конфликты (см. ниже); **дубль email/телефона при регистрации** | `null` (у перехода статуса заявки — `{fromStatus,toStatus,allowed}`) |
-| 410 | `REPORT_EXPIRED` | истёк `REPORT_TTL_SECONDS` ссылки отчёта или файл недоступен — сформируйте заново | `null` |
+| 409 | `CONFLICT` | UNIQUE/FK/CHECK БД; бизнес-конфликты (см. ниже); **дубль email/телефона при регистрации** | `null` (у перехода статуса заявки — `{fromStatus,toStatus}`; у недопустимого перехода добавляется `allowed`) |
+| 410 | `REPORT_EXPIRED` | истёк `REPORT_TTL_SECONDS` ссылки отчёта или файл недоступен — сформируйте заново; известный просроченный токен остаётся 410 и после уборки | `null` |
 | 429 | `RATE_LIMIT_EXCEEDED` | превышен лимит `RATE_LIMIT_PER_MINUTE` (заголовок `Retry-After` — секунды до сброса окна) | `{retryAfter: int}` |
 | 500 | `INTERNAL_ERROR` | непредвиденная ошибка (без стектрейса клиенту) | `null` |
 | 500 | `CONFIGURATION_ERROR` | редкий случай: в справочнике нет роли `crew_member` при регистрации | `null` |
@@ -162,6 +164,7 @@ Authorization: Bearer <accessToken>
 - дубль слота в графике, повторная `plan` из одной записи;
 - удаление записи графика, из которой создана заявка; перепланирование выполненной записи;
 - переход статуса заявки вне матрицы; отмена после фактического начала; завершение/закрытие не из положенного статуса;
+- `PATCH /status` в «Выполнена» (нужен `POST /complete` с отчётом и списанием), в «Назначена» без `crewId`, в «Закрыта» без `actualEnd`/`completionReport`;
 - недостаток материала при списании; пересечение интервалов бригады;
 - деактивация собственной учётной записи;
 - **`DELETE /api/users/{id}` — всегда 409** (физическое удаление запрещено).
@@ -312,13 +315,24 @@ Authorization: Bearer <accessToken>
 | 54 | GET | `/api/work-orders/{id}` | карточка + материалы + таймлайн | any; `master@ws` | 200 `Envelope<WorkOrderDetail>` | 401, 403, 404 | готово |
 | 55 | POST | `/api/work-orders` | создание (автономер) | admin/engineer/master (`master@ws`) | **201** `Envelope<WorkOrderDetail>` | 400 (аварийная без причины), 401, 403, 409 | готово |
 | 56 | PUT | `/api/work-orders/{id}` | изменение (не терминальная) | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400, 401, 403, 404, 409 | готово |
-| 57 | PATCH | `/api/work-orders/{id}/status` | переход по матрице | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400, 401, 403, 404, 409 (недопустимый переход) | готово |
+| 57 | PATCH | `/api/work-orders/{id}/status` | переход по матрице без обхода бизнес-операций | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400, 401, 403, 404, 409 (недопустимый переход; «Выполнена» — только `/complete`; «Назначена» без бригады; «Закрыта» без отчёта/дат) | готово |
 | 58 | POST | `/api/work-orders/{id}/crew` | назначить бригаду | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400 (`crewId`), 401, 403, 404, 409 (пересечение/неактивна) | готово |
-| 59 | POST | `/api/work-orders/{id}/start` | старт работ | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 401, 403, 404, 409 | готово |
-| 60 | POST | `/api/work-orders/{id}/complete` | завершение + списание | admin/engineer/master (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 400 (даты/материал), 401, 403, 404, 409 (недостаток) | готово |
-| 61 | POST | `/api/work-orders/{id}/close` | закрытие | **admin/master** (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 401, 403, 404, 409 | готово |
+| 59 | POST | `/api/work-orders/{id}/start` | старт работ | admin/engineer/master (`master@ws`) или `crew_member`-исполнитель | 200 `Envelope<WorkOrderDetail>` | 401, **403** (не назначена), 404, 409 | готово |
+| 60 | POST | `/api/work-orders/{id}/complete` | завершение + списание | admin/engineer/master (`master@ws`) или `crew_member`-исполнитель | 200 `Envelope<WorkOrderDetail>` | 400 (даты/материал), 401, **403** (не назначена), 404, 409 (недостаток) | готово |
+| 61 | POST | `/api/work-orders/{id}/close` | закрытие (те же проверки, что PATCH→«Закрыта») | **admin/master** (`master@ws`) | 200 `Envelope<WorkOrderDetail>` | 401, 403, 404, 409 (не «Выполнена»/нет отчёта/дат) | готово |
 | 62 | GET | `/api/work-orders/{id}/materials` | списания материалов | any; `master@ws` | 200 `Envelope<WorkOrderMaterialOut[]>` | 401, 403, 404 | готово |
 | 63 | GET | `/api/work-orders/{id}/cost` | стоимость материалов | any; `master@ws` | 200 `Envelope<WorkOrderCost>` | 401, 403, 404 | готово |
+
+> **RBAC `crew_member` на заявках.** `POST /start` и `POST /complete` доступны
+> `crew_member` только если заявка назначена лично ему (`assignedTo`) или он
+> входит в бригаду `crewId`; иначе **403** «Заявка не назначена вам или вашей
+> бригаде…». Остальные изменяющие операции с заявками для `crew_member` закрыты.
+>
+> **`PATCH /status` не обходит операции.** «В работе» выставляет `actualStart`
+> (как `/start`), «Назначена» требует уже выбранную бригаду и проверки
+> `/crew`, «Выполнена» запрещена — нужен `POST /complete` с отчётом и списанием,
+> «Закрыта» выполняет проверки `/close` (`actualStart`, `actualEnd`,
+> `completionReport`).
 
 ### 4.6 Аналитика и дашборд
 
@@ -335,8 +349,8 @@ Authorization: Bearer <accessToken>
 |--:|---|---|---|---|---|---|:--:|
 | 68 | GET | `/api/reports` | каталог типов отчётов | any | 200 `Envelope<ReportTypeOut[]>` | 401 | готово |
 | 69 | POST | `/api/reports/export` | сформировать отчёт, вернуть ссылку | any; `master@ws` | 200 `Envelope<ReportLinkOut>` | 400 (тип/период/цех), 401, 403 | готово |
-| 70 | GET | `/api/reports/download/{token}` | скачать файл по временной ссылке | **—** (токен = право доступа) | 200 файл (`FileResponse`) | 404 (неизвестный токен), 410 (TTL истёк) | готово |
-| 71 | GET | `/api/dashboard/events` | SSE-поток событий | any (Bearer или `?token=`) | 200 `text/event-stream` | 401 | готово |
+| 70 | GET | `/api/reports/download/{token}` | скачать файл по временной ссылке | **—** (токен = право доступа) | 200 файл (`FileResponse`) | 404 (никогда не выданный токен), 410 (TTL истёк; известный токен — в т.ч. после cleanup) | готово |
+| 71 | GET | `/api/dashboard/events` | SSE-поток событий в scope цеха | any (Bearer или `?token=`) | 200 `text/event-stream` | 401, 403 (мастер без цеха / disabled) | готово |
 
 > **`POST /api/reports/export` синхронный**: файл генерируется в рамках запроса,
 > ответ — всегда `200` с `url`/`token`/`expiresAt`; `410` в схеме экспорта
@@ -414,10 +428,12 @@ Authorization: Bearer <accessToken>
 **GET `/api/reports/download/{token}`**: `token` — path, `minLength 8`,
 `maxLength 64`. Без авторизации: токен сам по себе является правом доступа.
 
-**GET `/api/dashboard/events`**: `token` (str|null) — JWT для браузерного
-`EventSource`; альтернатива — заголовок `Authorization: Bearer`.
-Заголовки ответа: `Cache-Control: no-cache`, `Connection: keep-alive`,
-`X-Accel-Buffering: no`. Поток исключён из rate limit.
+**GET `/api/dashboard/events`**: `token` (str|null, `maxLength 4096`) — JWT для
+браузерного `EventSource`; альтернатива — заголовок `Authorization: Bearer`
+(приоритетнее). Query-токен проходит ту же проверку подписи/срока/активности.
+Поток фильтруется по цеху пользователя (см. §5.19). Заголовки ответа:
+`Cache-Control: no-cache`, `Connection: keep-alive`, `X-Accel-Buffering: no`.
+Поток исключён из rate limit.
 
 ---
 
@@ -634,6 +650,18 @@ Authorization: Bearer <accessToken>
 `/start` — из `Назначена`/`Ожидает материалов`; `/complete` — из `В работе`/`Ожидает материалов`;
 `/close` — только из `Выполнена` (иначе 409).
 
+`PATCH /status` подчиняется тем же правилам, а не только матрице:
+- `→ «В работе»` выполняет `start_work`: выставляет `actualStart`, если он ещё `null`;
+- `→ «Назначена»` требует уже заданный `crewId` и проходит проверки `assign_crew` (активность, пересечение);
+- `→ «Выполнена»` запрещён (409): только `POST /complete` с `completionReport` и списанием материалов;
+- `→ «Закрыта»` выполняет `close_work`: требует `actualStart`, `actualEnd` и непустой `completionReport`;
+- `→ «Отменена»` запрещён после фактического начала работ.
+
+`POST /start` и `POST /complete` для `crew_member` разрешены только исполнителю:
+`assignedTo == user.id` или пользователь входит в назначенную бригаду `crewId`.
+Иначе **403 `FORBIDDEN`**; прочие изменяющие операции с заявками для
+`crew_member` закрыты (чтение карточки/списка — по общим правилам `any`).
+
 ### 5.15 `WorkOrderMaterialOut` / `WorkOrderCost`
 `WorkOrderMaterialOut`: `id*`, `materialId*`, `sku|null`, `materialName|null`,
 `unit|null`, `quantity:number*`, `unitPrice:number*`, `cost:number*`
@@ -660,6 +688,8 @@ Authorization: Bearer <accessToken>
 `timeline: DowntimePoint[]` (`period*`, `downtimeHours:number*`, `orders:int*`),
 `topEquipment: EquipmentDowntimeSlice[]` (`equipmentId*`, `inventoryNumber*`,
 `name*`, `workshopName|null`, `ordersCount*`, `totalDowntimeHours*`, `sharePercent*`).
+Простой в `timeline` и `topEquipment` — пересечение фактического интервала с
+границами периода, а не полная длительность заявки.
 
 `CrewRatingReport`: `periodFrom`, `periodTo`,
 `crews: CrewEfficiency[]` (`crewId*`, `code*`, `name*`, `assigned*`, `completed*`,
@@ -701,6 +731,11 @@ Authorization: Bearer <accessToken>
 `ReportExportParams`: `dateFrom:date*`, `dateTo:date*`, `workshopId:int|null`.
 `ReportExportRequest`: `reportType:str*`, `params:ReportExportParams*`.
 
+Период трактуется исторически: «Просрочено» и «Открыто на конец периода» в
+`workshop-summary` считаются на `dateTo` (не на `CURRENT_DATE`), с учётом
+`actualEnd` и отмены до конца периода; простой в `downtime` обрезается
+границами периода.
+
 `ReportLinkOut`:
 | Поле | Тип | Обяз. | Прим. |
 |---|---|:--:|---|
@@ -711,6 +746,12 @@ Authorization: Bearer <accessToken>
 | `contentType` | str | * | MIME файла |
 | `sizeBytes` | int | (default 0) | размер файла |
 | `ttlSeconds` | int | * | время жизни ссылки (15 по умолчанию) |
+
+TTL начинается после записи файла отчёта, а не после начала рендера.
+`GET /api/reports/download/{token}` отдаёт **404** только для токена, который
+сервис никогда не выдавал; известный просроченный токен — **410**, в том числе
+после `cleanup_expired`. Уборка удаляет только собственные файлы отчётов с
+именем `<uuid>.pdf` / `<uuid>.xlsx`, не затрагивая прочие файлы каталога.
 
 ### 5.19 SSE: формат кадров и события
 Поток `text/event-stream`. Первый кадр — комментарий `: connected`. Каждые
@@ -733,14 +774,21 @@ data: {"event":"work_order.created","timestamp":"...","data":{...}}
 | Событие | Поля `data.data` |
 |---|---|
 | `work_order.created` | `id`, `number`, `status`, `orderType`, `priority`, `equipmentId`, `workshopId` |
-| `work_order.status_changed` | `id`, `number`, `status`, `fromStatus`, `equipmentId`, `crewId` |
+| `work_order.status_changed` | `id`, `number`, `status`, `fromStatus`, `equipmentId`, `workshopId`, `crewId` |
 | `equipment.status_changed` | `id`, `inventoryNumber`, `name`, `status`, `workshopId` |
-| `schedule.updated` | `id`, `action`, `equipmentId`, `maintenanceTypeId`, `plannedDate`, `status` |
+| `schedule.updated` | `id`, `action`, `equipmentId`, `workshopId`, `maintenanceTypeId`, `plannedDate`, `status` |
 | `material.low_stock` | `materialId`, `sku`, `name`, `stock`, `minStock` |
+
+Поток фильтруется по scope пользователя: событие с `workshopId` доставляется
+только подписчикам этого цеха. `admin`/`manager`/`engineer` видят все цеха;
+`master` — только свой (`workshopId` обязателен, иначе 403); `crew_member` —
+свой цех и цеха своих бригад. События без `workshopId` (например,
+`material.low_stock`) считаются общими.
 
 Клиент: при получении события инвалидирует соответствующий кэш/список.
 Переподключение — `1 → 2 → 5 → 10 → 30 с`; токен в `?token=` (EventSource не
-умеет заголовки), при истечении JWT — переоткрытие с новым токеном.
+умеет заголовки), при истечении JWT — переоткрытие с новым токеном. Query-токен
+проходит ту же проверку, что и `Authorization: Bearer`; заголовок приоритетнее.
 
 ---
 
@@ -761,14 +809,16 @@ data: {"event":"work_order.created","timestamp":"...","data":{...}}
   найтись на другом (404); rate limit считается отдельно на воркер; SSE-события
   доставляются только подписчикам того же воркера. Для кластера нужен общий
   storage (Redis/NFS) — P2.
-- **Отчёты.** Генерация синхронная (`POST /export` → 200); файлы чистятся при
-  следующем экспорте и по TTL при скачивании; `url` относительный — клиент
-  добавляет базовый адрес.
+- **Отчёты.** Генерация синхронная (`POST /export` → 200); TTL стартует после
+  записи файла; файлы чистятся при следующем экспорте и по TTL при скачивании;
+  известный просроченный токен отвечает 410 и после уборки; уборка затрагивает
+  только `<uuid>.pdf|xlsx`; `url` относительный — клиент добавляет базовый адрес.
 - **Rate limit** — middleware, поэтому **не отражён в `openapi.json`**; состояние
   в памяти на процесс; ключ — хэш Bearer-токена, иначе IP (`X-Forwarded-For`).
 - **SSE** — события не персистятся (нет истории/`Last-Event-ID`); медленный
-  клиент теряет старые кадры (очередь на 200 сообщений); токен в `?token=`
-  может попадать в логи прокси — учитывать при эксплуатации.
+  клиент теряет старые кадры (очередь на 200 сообщений); поток ограничен
+  цехами пользователя (см. §5.19); токен в `?token=` валидируется так же, как
+  Bearer, но может попадать в логи прокси — учитывать при эксплуатации.
 - **`410` у экспорта** объявлен в схеме для полноты, но фактически возникает
   только на `GET /reports/download/{token}`.
 
@@ -828,5 +878,10 @@ data: {"event":"work_order.created","timestamp":"...","data":{...}}
 
 Мелкие замечания контракта:
 - `410` для отчётов реализован как `REPORT_EXPIRED`; в старом референсе был
-  заявлен `404` — итоговая семантика: **404 — неизвестный токен, 410 — истёк TTL**.
+  заявлен `404` — итоговая семантика: **404 — никогда не выданный токен,
+  410 — истёк TTL**, в том числе после `cleanup_expired`; уборка удаляет только
+  UUID-файлы отчётов.
+- Исторические агрегаты отчётов считаются на `dateTo`, а не на `CURRENT_DATE`;
+  `crew_member` допускается к `/start` и `/complete` только на назначенной
+  заявке.
 - Роль `crew` vs `crew_member` — фактический код в БД/коде **`crew_member`**.

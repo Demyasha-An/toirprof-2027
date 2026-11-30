@@ -263,22 +263,27 @@ BEGIN
        AND wo.actual_end >= v_window_start
        AND wo.actual_end <  v_window_end;
 
+    -- Историческая картина на конец периода отчёта, а не на CURRENT_DATE:
+    -- заявка, закрытая после end_date, на конец периода была открыта и
+    -- просрочена; отменённая до конца периода уже не считается открытой.
     RETURN QUERY
     SELECT 'Заявки'::text, 'Просрочено'::text, count(*)::numeric, NULL::text
       FROM work_orders wo
       JOIN equipment e ON e.id = wo.equipment_id
      WHERE e.workshop_id = workshop_id
-       AND wo.status NOT IN ('Выполнена', 'Закрыта', 'Отменена')
        AND wo.planned_end IS NOT NULL
-       AND wo.planned_end < CURRENT_DATE;
+       AND wo.planned_end < (end_date + 1)
+       AND (wo.actual_end IS NULL OR wo.actual_end >= v_window_end)
+       AND NOT (wo.status = 'Отменена' AND wo.updated_at < v_window_end);
 
     RETURN QUERY
     SELECT 'Заявки'::text, 'Открыто на конец периода'::text, count(*)::numeric, NULL::text
       FROM work_orders wo
       JOIN equipment e ON e.id = wo.equipment_id
      WHERE e.workshop_id = workshop_id
-       AND wo.status NOT IN ('Выполнена', 'Закрыта', 'Отменена')
-       AND wo.created_at < v_window_end;
+       AND wo.created_at < v_window_end
+       AND (wo.actual_end IS NULL OR wo.actual_end >= v_window_end)
+       AND NOT (wo.status = 'Отменена' AND wo.updated_at < v_window_end);
 
     -- ---------------------------------------------- 3. Простой и длительность
     RETURN QUERY

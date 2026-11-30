@@ -14,8 +14,10 @@ from app.core.errors import ApiError
 from app.core.rbac import (
     WORK_ORDER_CLOSE_ROLES,
     WORK_ORDER_CREW_ROLES,
+    WORK_ORDER_EXECUTE_ROLES,
     WORK_ORDER_WRITE_ROLES,
     CurrentUser,
+    ensure_work_order_executor,
     require_roles,
     scope_workshop_id,
 )
@@ -44,6 +46,7 @@ router = APIRouter(prefix="/work-orders", tags=["Work orders"])
 OrderWriter = Annotated[User, Depends(require_roles(*WORK_ORDER_WRITE_ROLES))]
 CrewAssigner = Annotated[User, Depends(require_roles(*WORK_ORDER_CREW_ROLES))]
 Closer = Annotated[User, Depends(require_roles(*WORK_ORDER_CLOSE_ROLES))]
+Executor = Annotated[User, Depends(require_roles(*WORK_ORDER_EXECUTE_ROLES))]
 
 
 @router.get(
@@ -219,8 +222,19 @@ def update_work_order(
     "/{order_id}/status",
     response_model=Envelope[WorkOrderDetail],
     summary="Сменить статус заявки",
-    description="Перевод по матрице переходов; недопустимый переход → 409.",
-    responses={409: {"description": "Недопустимый переход / отмена после начала"}},
+    description=(
+        "Перевод по матрице переходов; недопустимый переход → 409. Переходы "
+        "«В работе»/«Назначена»/«Закрыта» выполняют те же действия, что /start, "
+        "/crew и /close; «Выполнена» — только через /complete (отчёт и списание)."
+    ),
+    responses={
+        409: {
+            "description": (
+                "Недопустимый переход / отмена после начала / нет бригады / "
+                "закрытие без отчёта / попытка обойти complete"
+            )
+        }
+    },
 )
 def change_status(
     order_id: int,
@@ -267,17 +281,21 @@ def assign_crew(
     "/{order_id}/start",
     response_model=Envelope[WorkOrderDetail],
     summary="Начать работы",
-    description="Фактическое начало, статус → «В работе».",
+    description=(
+        "Фактическое начало, статус → «В работе». Member — только назначенный "
+        "исполнитель или участник назначенной бригады."
+    ),
 )
 def start_work(
     order_id: int,
-    user: OrderWriter,
+    user: Executor,
     db: Annotated[Session, Depends(get_db)],
 ) -> Envelope[WorkOrderDetail]:
     """Старт работ."""
     order = wo_service.get_work_order(db, order_id)
     if order.equipment:
         scope_workshop_id(user, order.equipment.workshop_id)
+    ensure_work_order_executor(db, user, order)
     order = wo_service.start_work(db, order)
     return Envelope(success=True, data=wo_service.serialize_detail(db, order), message="Работы начаты")
 
@@ -288,20 +306,25 @@ def start_work(
     summary="Завершить работы",
     description=(
         "Факт-окончание, отчёт, списание материалов [{materialId, quantity}]. "
-        "Недостаток остатка → 409 с указанием материала."
+        "Недостаток остатка → 409 с указанием материала. Member — только "
+        "назначенный исполнитель или участник назначенной бригады."
     ),
-    responses={409: {"description": "Недостаточно материала на складе"}},
+    responses={
+        403: {"description": "Заявка не назначена пользователю или его бригаде"},
+        409: {"description": "Недостаточно материала на складе"},
+    },
 )
 def complete_work(
     order_id: int,
     payload: WorkOrderComplete,
-    user: OrderWriter,
+    user: Executor,
     db: Annotated[Session, Depends(get_db)],
 ) -> Envelope[WorkOrderDetail]:
     """Завершение заявки со списанием."""
     order = wo_service.get_work_order(db, order_id)
     if order.equipment:
         scope_workshop_id(user, order.equipment.workshop_id)
+    ensure_work_order_executor(db, user, order)
     order = wo_service.complete_work(db, order, payload)
     return Envelope(
         success=True, data=wo_service.serialize_detail(db, order), message="Заявка выполнена"

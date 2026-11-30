@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import threading
 import uuid
 from dataclasses import dataclass
@@ -23,7 +24,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from sqlalchemy import func, select, text
+from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -128,7 +129,15 @@ class StoredReport:
 
 
 _STORE: dict[str, StoredReport] = {}
+# Надгробия просроченных токенов: после уборки известный токен обязан
+# отвечать 410, а не превращаться в «неизвестный» 404.
+_EXPIRED: dict[str, datetime] = {}
+_EXPIRED_MAX = 20_000
 _STORE_LOCK = threading.Lock()
+
+# Уборка имеет право удалять только файлы, созданные сервисом отчётов:
+# UUID + расширение. Чужие файлы и .gitkeep в каталоге не трогаем.
+_REPORT_FILE_RE = re.compile(r"^[0-9a-f]{32}\.(?:pdf|xlsx)$")
 
 
 def list_report_types() -> list[ReportTypeOut]:
@@ -214,7 +223,7 @@ def _sections_all_workshops(
 ) -> list[dict[str, Any]]:
     """Те же секции для всех цехов — агрегаты SQL (функция требует один цех)."""
     start, end = _window(date_from, date_to)
-    today = date.today()
+    period_end_date = date_to + timedelta(days=1)
     sections: list[dict[str, Any]] = []
 
     total_equipment = db.execute(
@@ -257,14 +266,22 @@ def _sections_all_workshops(
         WorkOrder.actual_end >= start,
         WorkOrder.actual_end < end,
     )
+    # Историческая картина на конец периода, а не на «сегодня»:
+    # заявка, закрытая после dateTo, в отчёте за период была открыта и
+    # просрочена; отменённая до конца периода — уже не открыта.
+    cancelled_before_end = and_(
+        WorkOrder.status == "Отменена", WorkOrder.updated_at < end
+    )
     overdue = orders_count(
-        ~WorkOrder.status.in_((*DONE_STATUSES, "Отменена")),
         WorkOrder.planned_end.is_not(None),
-        WorkOrder.planned_end < today,
+        WorkOrder.planned_end < period_end_date,
+        or_(WorkOrder.actual_end.is_(None), WorkOrder.actual_end >= end),
+        ~cancelled_before_end,
     )
     open_at_end = orders_count(
-        ~WorkOrder.status.in_((*DONE_STATUSES, "Отменена")),
         WorkOrder.created_at < end,
+        or_(WorkOrder.actual_end.is_(None), WorkOrder.actual_end >= end),
+        ~cancelled_before_end,
     )
     sections.append(
         {
@@ -416,6 +433,16 @@ def _downtime_rows(
     db: Session, date_from: date, date_to: date, workshop_id: int | None
 ) -> list[dict[str, Any]]:
     start, end = _window(date_from, date_to)
+    # Простой обрезается границами периода: заявка, закончившаяся внутри
+    # периода, но начавшаяся раньше, не должна целиком попасть в отчёт.
+    clipped_hours = (
+        func.extract(
+            "epoch",
+            func.least(WorkOrder.actual_end, end)
+            - func.greatest(WorkOrder.actual_start, start),
+        )
+        / 3600.0
+    )
     stmt = (
         select(
             WorkOrder.number,
@@ -424,7 +451,7 @@ def _downtime_rows(
             Equipment.name,
             Equipment.inventory_number,
             Workshop.name,
-            func.extract("epoch", WorkOrder.actual_end - WorkOrder.actual_start) / 3600.0,
+            clipped_hours,
         )
         .select_from(WorkOrder)
         .join(Equipment, Equipment.id == WorkOrder.equipment_id)
@@ -432,8 +459,8 @@ def _downtime_rows(
         .where(
             WorkOrder.actual_start.is_not(None),
             WorkOrder.actual_end.is_not(None),
-            WorkOrder.actual_end >= start,
-            WorkOrder.actual_end < end,
+            WorkOrder.actual_start < end,
+            WorkOrder.actual_end > start,
             WorkOrder.status.in_(DONE_STATUSES),
         )
         .order_by(WorkOrder.actual_end)
@@ -493,8 +520,9 @@ def _render_downtime(
         totals={"orders": len(rows), "hours": total_hours},
         top_equipment=_top_downtime_equipment(db, date_from, date_to, workshop_id),
         footer_note=(
-            "Простой рассчитан по фактическим датам начала и окончания работ. "
-            "Сформировано автоматически системой ТОиР-Проф."
+            "Простой рассчитан по пересечению фактических интервалов работ с "
+            "границами периода отчёта. Сформировано автоматически системой "
+            "ТОиР-Проф."
         ),
     )
     name = f"downtime_{date_from.isoformat()}_{date_to.isoformat()}.pdf"
@@ -659,12 +687,28 @@ def _render_materials(
 # ---------------------------------------------------------------------------
 
 
+def _remember_expired_locked(token: str, expires_at: datetime) -> None:
+    """Запоминает просроченный токен, ограничивая размер надгробий."""
+    _EXPIRED[token] = expires_at
+    overflow = len(_EXPIRED) - _EXPIRED_MAX
+    if overflow > 0:
+        # dict сохраняет порядок вставки: удаляем самые старые записи.
+        for key in list(_EXPIRED)[:overflow]:
+            _EXPIRED.pop(key, None)
+
+
 def cleanup_expired(now: datetime | None = None) -> int:
-    """Удаляет просроченные ссылки и их файлы. Возвращает число удалённых."""
+    """Удаляет просроченные ссылки и их файлы. Возвращает число удалённых.
+
+    Токен остаётся в ``_EXPIRED``: повторное обращение к известной, но уже
+    убранной ссылке должно давать 410, а не 404.
+    """
     now = now or datetime.now(timezone.utc)
     with _STORE_LOCK:
         expired = [token for token, item in _STORE.items() if item.expires_at <= now]
         records = [_STORE.pop(token) for token in expired]
+        for record in records:
+            _remember_expired_locked(record.token, record.expires_at)
 
     for record in records:
         try:
@@ -675,15 +719,22 @@ def cleanup_expired(now: datetime | None = None) -> int:
 
 
 def _remove_stale_files(directory: Path, now: datetime, ttl_seconds: int) -> None:
-    """Страховка: удаляет файлы в каталоге отчётов старше 10 TTL (осиротевшие)."""
+    """Страховка: удаляет только осиротевшие файлы отчётов старше 10 TTL.
+
+    Имя обязано соответствовать ``<uuid>.<pdf|xlsx>``. Чужие файлы,
+    ``.gitkeep`` и вложенные каталоги не затрагиваются.
+    """
     if not directory.exists():
         return
     threshold = now - timedelta(seconds=max(ttl_seconds * 10, 600))
-    for path in directory.glob("*"):
+    for path in directory.iterdir():
         try:
-            if path.is_file() and datetime.fromtimestamp(
-                path.stat().st_mtime, tz=timezone.utc
-            ) < threshold:
+            if (
+                path.is_file()
+                and _REPORT_FILE_RE.fullmatch(path.name)
+                and datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
+                < threshold
+            ):
                 path.unlink(missing_ok=True)
         except OSError:
             continue
@@ -724,19 +775,22 @@ def export_report(
 
     directory = settings.reports_path
     directory.mkdir(parents=True, exist_ok=True)
-    _remove_stale_files(directory, now, ttl)
 
     token = uuid.uuid4().hex
     path = directory / f"{token}.{extension}"
     path.write_bytes(content)
 
-    expires_at = now + timedelta(seconds=ttl)
+    # TTL отсчитывается от момента, когда файл уже создан: длинный рендер
+    # не должен «съедать» время жизни ссылки.
+    created_at = datetime.now(timezone.utc)
+    _remove_stale_files(directory, created_at, ttl)
+    expires_at = created_at + timedelta(seconds=ttl)
     record = StoredReport(
         token=token,
         path=path,
         file_name=file_name,
         content_type=content_type,
-        created_at=now,
+        created_at=created_at,
         expires_at=expires_at,
     )
     with _STORE_LOCK:
@@ -761,12 +815,28 @@ def export_report(
     )
 
 
+def _expired_error() -> ApiError:
+    return ApiError(
+        410,
+        f"Срок действия ссылки истёк (TTL {settings.report_ttl_seconds} с). "
+        "Сформируйте отчёт заново",
+        "REPORT_EXPIRED",
+    )
+
+
 def resolve_download(token: str) -> StoredReport:
-    """Проверяет токен и TTL; возвращает запись о файле."""
+    """Проверяет токен и TTL; возвращает запись о файле.
+
+    Известный, но просроченный/уже убранный токен всегда даёт 410; 404 —
+    только для токена, который сервис никогда не выдавал.
+    """
     with _STORE_LOCK:
         record = _STORE.get(token)
+        known_expired = token in _EXPIRED
 
     if record is None:
+        if known_expired:
+            raise _expired_error()
         raise ApiError(
             404,
             "Ссылка на отчёт недействительна или файл уже удалён",
@@ -777,20 +847,17 @@ def resolve_download(token: str) -> StoredReport:
     if now >= record.expires_at:
         with _STORE_LOCK:
             _STORE.pop(token, None)
+            _remember_expired_locked(token, record.expires_at)
         try:
             record.path.unlink(missing_ok=True)
         except OSError:
             pass
-        raise ApiError(
-            410,
-            f"Срок действия ссылки истёк (TTL {settings.report_ttl_seconds} с). "
-            "Сформируйте отчёт заново",
-            "REPORT_EXPIRED",
-        )
+        raise _expired_error()
 
     if not record.path.exists():
         with _STORE_LOCK:
             _STORE.pop(token, None)
+            _remember_expired_locked(token, record.expires_at)
         raise ApiError(410, "Файл отчёта недоступен — сформируйте отчёт заново", "REPORT_EXPIRED")
 
     return record

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101d33" />
+    <meta
+      name="description"
+      content="ТОиР-Проф 2027 — веб-клиент системы технического обслуживания и ремонта оборудования"
+    />
+    <title>ТОиР-Проф 2027</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='10' fill='url(%23g)'/%3E%3Ccircle cx='20' cy='20' r='5.4' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M20 8.8v3.2M20 28v3.2M8.8 20h3.2M28 20h3.2M12 12l2.3 2.3M25.7 25.7l2.3 2.3M28 12l-2.3 2.3M14.3 25.7 12 28' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <style>
+      /* Зарядка до первой отрисовки React: исключает белый экран и мигание. */
+      html,
+      body,
+      #root {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: #f4f6fb;
+        color: #0f1c2e;
+        font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+      }
+      .boot {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .boot__mark {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        background: linear-gradient(140deg, #2563eb, #0e7490);
+        box-shadow: 0 10px 30px rgba(37, 99, 235, 0.35);
+      }
+      .boot__spinner {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2.5px solid #dbe4f3;
+        border-top-color: #2563eb;
+        animation: boot-spin 0.8s linear infinite;
+      }
+      .boot__text {
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        color: #64748b;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot__spinner {
+          animation-duration: 2.4s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot">
+        <div class="boot__mark"></div>
+        <div class="boot__spinner"></div>
+        <div class="boot__text">Загрузка ТОиР-Проф…</div>
+      </div>
+    </div>
+    <noscript>
+      <p style="padding: 24px; font-family: sans-serif">
+        Для работы веб-клиента ТОиР-Проф требуется включённый JavaScript.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

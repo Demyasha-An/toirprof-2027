@@ -1,0 +1,112 @@
+.filters {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filterLabel {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--c-text-soft);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.statLabel {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--c-text-soft);
+}
+
+.statValue {
+  font-size: var(--fs-xl);
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text);
+}
+
+.statHint {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+.crewCell {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.crewName {
+  font-weight: 550;
+  color: var(--c-text);
+}
+
+.crewCode {
+  font-size: var(--fs-xs);
+  font-family: var(--font-mono);
+  color: var(--c-text-soft);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 650;
+  color: var(--c-warning);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1439px) {
+  .colTablet {
+    display: none;
+  }
+}
+
+@media (max-width: 1279px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filters {
+    gap: var(--sp-2);
+  }
+}

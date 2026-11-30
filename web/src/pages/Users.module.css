@@ -1,0 +1,77 @@
+.card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 550;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+
+.email {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+.muted {
+  color: var(--c-text-muted);
+  white-space: nowrap;
+}
+
+.locked {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.lockIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c-warning-soft);
+  color: var(--c-warning);
+}
+
+.lockTitle {
+  font-size: var(--fs-base);
+  font-weight: 650;
+  color: var(--c-text);
+}
+
+.lockText {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  max-width: 70ch;
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px dashed var(--c-border-strong);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  background: var(--c-surface-2);
+}

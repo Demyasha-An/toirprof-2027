@@ -200,6 +200,9 @@ def _publish_schedule(item: MaintenanceSchedule, action: str) -> None:
             "id": item.id,
             "action": action,
             "equipmentId": item.equipment_id,
+            "workshopId": (
+                item.equipment.workshop_id if item.equipment is not None else None
+            ),
             "maintenanceTypeId": item.maintenance_type_id,
             "plannedDate": item.planned_date,
             "status": item.status,

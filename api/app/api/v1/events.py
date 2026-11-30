@@ -24,6 +24,7 @@ from app.core.config import settings
 from app.core.db import get_db
 from app.core.errors import ApiError
 from app.core.events import EVENT_TYPES, broker, format_sse
+from app.core.rbac import event_workshop_scope
 from app.core.security import load_user_from_token
 from app.models import User
 
@@ -35,14 +36,23 @@ router = APIRouter(tags=["Events"])
 def _sse_user(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
-    token: Annotated[str | None, Query(description="JWT для EventSource")] = None,
+    token: Annotated[
+        str | None,
+        Query(max_length=4096, description="JWT для EventSource"),
+    ] = None,
 ) -> User:
-    """Пользователь потока: токен из query-параметра или заголовка."""
-    raw = (token or "").strip()
+    """Пользователь потока: тот же JWT, что и в заголовке, но провалидированный.
+
+    Если передан ``Authorization: Bearer``, он имеет приоритет над
+    ``?token=``. Query-токен не считается доверенным до проверки подписи,
+    срока действия и активности пользователя (``load_user_from_token``).
+    """
+    raw = ""
+    authorization = request.headers.get("authorization", "")
+    if authorization.lower().startswith("bearer "):
+        raw = authorization[7:].strip()
     if not raw:
-        authorization = request.headers.get("authorization", "")
-        if authorization.lower().startswith("bearer "):
-            raw = authorization[7:].strip()
+        raw = (token or "").strip()
     if not raw:
         raise ApiError(
             401,
@@ -52,11 +62,11 @@ def _sse_user(
     return load_user_from_token(db, raw)
 
 
-def _event_stream(request: Request):
-    """Асинхронный генератор кадров SSE."""
+def _event_stream(request: Request, workshop_ids: frozenset[int] | None):
+    """Асинхронный генератор кадров SSE в области видимости пользователя."""
 
     async def generator():
-        subscriber = broker.subscribe()
+        subscriber = broker.subscribe(workshop_ids)
         heartbeat = max(0.05, float(settings.sse_heartbeat_seconds))
         try:
             yield ": connected\n\n"
@@ -87,8 +97,10 @@ def _event_stream(request: Request):
     description=(
         "Server-Sent Events: `work_order.created`, `work_order.status_changed`, "
         "`equipment.status_changed`, `schedule.updated`, `material.low_stock`. "
-        "Heartbeat — `event: ping` каждые 15 секунд. Авторизация: "
-        "`?token=<JWT>` или `Authorization: Bearer`."
+        "События фильтруются по цеху пользователя: мастер и член бригады не "
+        "видят изменения других цехов. Heartbeat — `event: ping` каждые 15 "
+        "секунд. Авторизация: `Authorization: Bearer` или `?token=<JWT>`; "
+        "query-токен проверяется так же, как заголовок."
     ),
     response_class=StreamingResponse,
     responses={
@@ -101,11 +113,17 @@ def _event_stream(request: Request):
 async def dashboard_events(
     request: Request,
     user: Annotated[User, Depends(_sse_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> StreamingResponse:
     """Открывает SSE-поток; закрывается при отключении клиента."""
-    logger.info("SSE-подписка открыта: пользователь %s", user.email)
+    workshop_ids = event_workshop_scope(db, user)
+    logger.info(
+        "SSE-подписка открыта: пользователь %s, цеха %s",
+        user.email,
+        "все" if workshop_ids is None else sorted(workshop_ids),
+    )
     return StreamingResponse(
-        _event_stream(request),
+        _event_stream(request, workshop_ids),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

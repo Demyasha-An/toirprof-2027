@@ -1,0 +1,125 @@
+/* =========================================================================
+   ТОиР-Проф 2027 — дизайн-токены (единая дизайн-система Web-клиента).
+   Все цвета, отступы, радиусы, тени и типографика описаны здесь; компоненты
+   не используют «магические» значения.
+   ========================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* --- Типографика --- */
+  --font-sans: 'Segoe UI', 'Inter', 'Roboto', system-ui, -apple-system, 'Helvetica Neue',
+    Arial, sans-serif;
+  --font-mono: 'Cascadia Mono', 'Consolas', 'SFMono-Regular', ui-monospace, monospace;
+
+  --fs-2xs: 10px;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-base: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+  --fs-3xl: 32px;
+
+  --lh-tight: 1.2;
+  --lh-base: 1.45;
+
+  /* --- Нейтральная палитра --- */
+  --c-bg: #f4f6fb;
+  --c-bg-deep: #eaeff8;
+  --c-surface: #ffffff;
+  --c-surface-2: #f8fafc;
+  --c-surface-3: #f1f5f9;
+  --c-border: #e2e8f0;
+  --c-border-strong: #cbd5e1;
+
+  --c-text: #0f1c2e;
+  --c-text-2: #334155;
+  --c-text-muted: #64748b;
+  --c-text-soft: #94a3b8;
+  --c-text-invert: #f8fafc;
+
+  /* --- Бренд --- */
+  --c-primary: #2563eb;
+  --c-primary-hover: #1d4ed8;
+  --c-primary-active: #1e40af;
+  --c-primary-soft: #eff6ff;
+  --c-primary-border: #bfdbfe;
+
+  --c-accent: #0e7490;
+  --c-accent-soft: #ecfeff;
+
+  /* --- Семантика --- */
+  --c-success: #15803d;
+  --c-success-soft: #dcfce7;
+  --c-success-border: #86efac;
+
+  --c-warning: #b45309;
+  --c-warning-soft: #fef3c7;
+  --c-warning-border: #fcd34d;
+
+  --c-danger: #b91c1c;
+  --c-danger-soft: #fee2e2;
+  --c-danger-border: #fca5a5;
+
+  --c-info: #1d4ed8;
+  --c-info-soft: #e0e7ff;
+
+  /* --- Боковое меню --- */
+  --c-sidebar: #101d33;
+  --c-sidebar-2: #16243f;
+  --c-sidebar-text: #b9c7dd;
+  --c-sidebar-text-muted: #7d8ca6;
+  --c-sidebar-active: #ffffff;
+  --c-sidebar-hover: rgba(255, 255, 255, 0.07);
+  --c-sidebar-divider: rgba(255, 255, 255, 0.09);
+
+  /* --- Отступы (шаг 4px) --- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+
+  /* --- Радиусы --- */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  /* --- Тени --- */
+  --shadow-xs: 0 1px 2px rgba(15, 28, 46, 0.06);
+  --shadow-sm: 0 1px 3px rgba(15, 28, 46, 0.08), 0 1px 2px rgba(15, 28, 46, 0.04);
+  --shadow-md: 0 6px 18px rgba(15, 28, 46, 0.08), 0 2px 6px rgba(15, 28, 46, 0.04);
+  --shadow-lg: 0 18px 44px rgba(15, 28, 46, 0.18), 0 6px 14px rgba(15, 28, 46, 0.08);
+
+  /* --- Каркас --- */
+  --header-h: 60px;
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 72px;
+  --content-max: 1680px;
+
+  --transition: 160ms ease;
+  --transition-slow: 260ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  --z-sidebar: 40;
+  --z-topbar: 30;
+  --z-overlay: 60;
+  --z-modal: 70;
+  --z-toast: 90;
+}
+
+/* Плотный режим для экранов 1024×768: чуть меньше отступы и кегль. */
+@media (max-height: 820px) {
+  :root {
+    --header-h: 56px;
+    --sp-6: 20px;
+    --fs-2xl: 24px;
+    --fs-3xl: 28px;
+  }
+}

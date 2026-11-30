@@ -1,0 +1,153 @@
+/* Общие стили карточек детализации (заявки, оборудование, график ТО). */
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--sp-3) var(--sp-4);
+  margin: 0;
+}
+
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.metaLabel {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--c-text-soft);
+}
+
+.metaValue {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}
+
+.section {
+  margin-top: var(--sp-5);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+
+.sectionTitle::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--c-border);
+}
+
+.text {
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--c-text-2);
+  white-space: pre-wrap;
+}
+
+.callout {
+  padding: var(--sp-3);
+  border: 1px solid var(--c-warning-border);
+  border-radius: var(--r-sm);
+  background: #fffbeb;
+  font-size: var(--fs-md);
+  color: var(--c-text-2);
+}
+
+.miniTable {
+  width: 100%;
+  font-size: var(--fs-sm);
+}
+
+.miniTable th {
+  padding: 6px 8px;
+  text-align: left;
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--c-text-muted);
+  background: var(--c-surface-2);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.miniTable td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--c-border);
+  color: var(--c-text-2);
+}
+
+.miniTable tr:last-child td {
+  border-bottom: 0;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-left: var(--sp-2);
+}
+
+.timelineItem {
+  position: relative;
+  padding: 0 0 var(--sp-3) var(--sp-5);
+  border-left: 2px solid var(--c-border);
+}
+
+.timelineItem:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+
+.timelineItem::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-surface);
+  border: 2px solid var(--c-primary);
+}
+
+.timelineTime {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.timelineText {
+  font-size: var(--fs-md);
+  color: var(--c-text-2);
+}
+
+.timelineMeta {
+  font-size: var(--fs-xs);
+  color: var(--c-text-soft);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+@media (max-width: 640px) {
+  .meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

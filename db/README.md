@@ -26,7 +26,7 @@
 ## Состав
 
 ```
-Задание-БД-сессия-1/04-Пакет-БД/
+db/
 ├── compose.yaml                 PostgreSQL 17 в Docker
 ├── .env.example                 шаблон пароля (реальный .env не в Git)
 ├── DOCKER_POSTGRES.md           запуск, подключение, оговорки
@@ -59,33 +59,35 @@
 ## Порядок применения
 
 Строго по номерам: схема → функции → триггеры → данные → проверка.
+SQL-каталог смонтирован в контейнер как `/sql` (ro), поэтому `docker cp` не нужен.
+
+Рекомендуемый способ из корня репозитория — `scripts/bootstrap.ps1`: он сам
+поднимает контейнер с `--env-file .env`, применяет пакет только к пустой базе и
+прогоняет проверку.
 
 ```powershell
-cd Задание-БД-сессия-1\04-Пакет-БД
-docker compose up -d --wait
+# из корня проекта
+docker compose --env-file .env -f db/compose.yaml up -d --wait
 
-# применение на чистой базе
-docker cp ./sql/01_schema.sql    toirprof-postgres:/tmp/01.sql
-docker cp ./sql/02_functions.sql toirprof-postgres:/tmp/02.sql
-docker cp ./sql/03_triggers.sql  toirprof-postgres:/tmp/03.sql
-docker cp ./sql/04_seed.sql      toirprof-postgres:/tmp/04.sql
+# применение на ЧИСТОЙ базе (01/02/04 не идемпотентны)
+foreach ($f in '01_schema.sql','02_functions.sql','03_triggers.sql','04_seed.sql') {
+    docker exec toirprof-postgres psql -X -q -v ON_ERROR_STOP=1 -U toirprof -d toirprof -f "/sql/$f"
+    if ($LASTEXITCODE -ne 0) { throw "Ошибка при выполнении $f" }
+}
 
-docker exec toirprof-postgres psql -X -U toirprof -d toirprof -v ON_ERROR_STOP=1 -f /tmp/01.sql
-docker exec toirprof-postgres psql -X -U toirprof -d toirprof -v ON_ERROR_STOP=1 -f /tmp/02.sql
-docker exec toirprof-postgres psql -X -U toirprof -d toirprof -v ON_ERROR_STOP=1 -f /tmp/03.sql
-docker exec toirprof-postgres psql -X -U toirprof -d toirprof -v ON_ERROR_STOP=1 -f /tmp/04.sql
-
-# проверка соответствия критериям
-docker cp ./sql/05_verify.sql toirprof-postgres:/tmp/05.sql
-docker exec toirprof-postgres psql -X -U toirprof -d toirprof -f /tmp/05.sql
+# проверка соответствия критериям (безопасна для повторных запусков)
+docker exec toirprof-postgres psql -X -q -v ON_ERROR_STOP=1 -U toirprof -d toirprof -f /sql/05_verify.sql
 ```
 
-`docker cp` обязателен: текстовый конвейер PowerShell портит UTF-8,
-а в схеме кириллица в `CHECK`-ограничениях.
+`--env-file .env` обязателен, если compose запускается из корня: без него compose
+прочитает `db/.env`. Оба файла синхронизирует `scripts/bootstrap.ps1`, канонический —
+корневой `.env`.
 
-**Повторный запуск:** `01`, `02`, `04` рассчитаны на пустую базу.
-`03_triggers.sql` идемпотентен (`DROP TRIGGER IF EXISTS`). `05_verify.sql`
-выполняется в транзакции с `ROLLBACK` — его можно гонять сколько угодно раз.
+**Повторный запуск:** `01`, `02`, `04` рассчитаны на пустую базу — не применяйте их
+к базе с данными (для чистой инициализации используйте
+`scripts/bootstrap.ps1 -RecreateDb`, она удаляет том). `03_triggers.sql` идемпотентен
+(`DROP TRIGGER IF EXISTS`). `05_verify.sql` выполняется в транзакции с `ROLLBACK` —
+его можно гонять сколько угодно раз.
 
 ---
 

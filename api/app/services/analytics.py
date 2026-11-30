@@ -414,17 +414,21 @@ def downtime(
     _check_granularity(granularity)
     start, end = _window(date_from, date_to)
 
-    trunc = func.date_trunc(granularity, WorkOrder.actual_start)
+    # Простой за период — пересечение фактического интервала с границами
+    # периода. Иначе заявка, начавшаяся до периода, целиком попадает в отчёт.
+    overlay_start = func.greatest(WorkOrder.actual_start, start)
+    clipped_hours = (
+        func.extract(
+            "epoch",
+            func.least(WorkOrder.actual_end, end) - overlay_start,
+        )
+        / 3600.0
+    )
+    trunc = func.date_trunc(granularity, overlay_start)
     timeline_stmt = (
         select(
             trunc.label("bucket"),
-            func.coalesce(
-                func.sum(
-                    func.extract("epoch", WorkOrder.actual_end - WorkOrder.actual_start)
-                    / 3600.0
-                ),
-                0,
-            ),
+            func.coalesce(func.sum(clipped_hours), 0),
             func.count(),
         )
         .select_from(WorkOrder)
@@ -432,8 +436,8 @@ def downtime(
         .where(
             WorkOrder.actual_start.is_not(None),
             WorkOrder.actual_end.is_not(None),
-            WorkOrder.actual_end >= start,
-            WorkOrder.actual_end < end,
+            WorkOrder.actual_start < end,
+            WorkOrder.actual_end > start,
             WorkOrder.status.in_(DONE_STATUSES),
         )
         .group_by(literal_column("bucket"))
@@ -454,30 +458,20 @@ def downtime(
             Equipment.name,
             Equipment.workshop_id,
             func.count(WorkOrder.id),
-            func.coalesce(
-                func.sum(
-                    func.extract("epoch", WorkOrder.actual_end - WorkOrder.actual_start)
-                    / 3600.0
-                ),
-                0,
-            ),
+            func.coalesce(func.sum(clipped_hours), 0),
         )
         .select_from(WorkOrder)
         .join(Equipment, Equipment.id == WorkOrder.equipment_id)
         .where(
             WorkOrder.actual_start.is_not(None),
             WorkOrder.actual_end.is_not(None),
-            WorkOrder.actual_end >= start,
-            WorkOrder.actual_end < end,
+            WorkOrder.actual_start < end,
+            WorkOrder.actual_end > start,
             WorkOrder.status.in_(DONE_STATUSES),
         )
         .group_by(Equipment.id, Equipment.inventory_number, Equipment.name,
                   Equipment.workshop_id)
-        .order_by(
-            func.sum(
-                func.extract("epoch", WorkOrder.actual_end - WorkOrder.actual_start)
-            ).desc()
-        )
+        .order_by(func.sum(clipped_hours).desc())
         .limit(5)
     )
     top_stmt = _workshop_filter(top_stmt, workshop_id)

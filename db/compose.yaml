@@ -1,4 +1,7 @@
 name: toirprof
+# Запуск из корня проекта (так пароль берётся из корневого .env):
+#   docker compose --env-file .env -f db/compose.yaml up -d
+# Без --env-file compose читает db/.env; оба файла синхронизирует scripts/bootstrap.ps1.
 services:
   postgres:
     # Docker Hub (docker.io) недоступен из этой сети; берём официальный образ

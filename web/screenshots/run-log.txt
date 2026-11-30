@@ -1,0 +1,5 @@
+[1024x768] overflow: {"doc":0,"body":0}
+[1366x768] overflow: {"doc":0,"body":0}
+[1920x1080] overflow: {"doc":0,"body":0}
+[reports] download: workshop-summary_2026-11-01_2026-12-01.pdf
+[resilience] pageerrors: 500-scenario=0, 503-scenario=0

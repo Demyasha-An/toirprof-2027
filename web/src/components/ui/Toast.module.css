@@ -1,0 +1,147 @@
+.host {
+  position: fixed;
+  right: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: min(380px, calc(100vw - 2 * var(--sp-4)));
+  pointer-events: none;
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-left: 3px solid var(--c-text-soft);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  overflow: hidden;
+  animation: rise-in 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.success {
+  border-left-color: var(--c-success);
+}
+
+.error {
+  border-left-color: var(--c-danger);
+}
+
+.warning {
+  border-left-color: var(--c-warning);
+}
+
+.info {
+  border-left-color: var(--c-primary);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c-surface-3);
+  color: var(--c-text-muted);
+  margin-top: 1px;
+}
+
+.success .icon {
+  background: var(--c-success-soft);
+  color: var(--c-success);
+}
+
+.error .icon {
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+}
+
+.warning .icon {
+  background: var(--c-warning-soft);
+  color: var(--c-warning);
+}
+
+.info .icon {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.description {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--c-text-soft);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--c-surface-3);
+  color: var(--c-text-2);
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: currentColor;
+  opacity: 0.18;
+  transform-origin: left;
+  animation-name: toast-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.toast:hover .progress {
+  animation-play-state: paused;
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .host {
+    left: var(--sp-3);
+    right: var(--sp-3);
+    width: auto;
+    bottom: var(--sp-3);
+  }
+}

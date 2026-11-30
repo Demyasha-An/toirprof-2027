@@ -66,6 +66,7 @@ def _publish_status(order: WorkOrder, from_status: str | None = None) -> None:
             "status": order.status,
             "fromStatus": from_status,
             "equipmentId": order.equipment_id,
+            "workshopId": order.equipment.workshop_id if order.equipment else None,
             "crewId": order.crew_id,
         },
     )
@@ -442,18 +443,51 @@ def _check_transition(order: WorkOrder, target: str) -> None:
 def change_status(
     db: Session, order: WorkOrder, payload: WorkOrderStatusUpdate
 ) -> WorkOrder:
-    """Перевод по матрице переходов; отмена после начала работ запрещена."""
-    _check_transition(order, payload.status)
+    """Перевод по матрице переходов без обхода специализированных операций.
 
-    if payload.status == "Отменена" and order.actual_start is not None:
+    PATCH /status не должен быть «чёрным ходом»: переход в «В работе» делает
+    то же, что ``start_work`` (выставляет ``actual_start``), в «Выполнена» —
+    только через ``complete`` (факт-окончание, отчёт и списание материалов),
+    в «Закрыта» — через ``close_work`` (те же проверки дат и отчёта), в
+    «Назначена» — только при уже выбранной бригаде с её проверками.
+    """
+    target = payload.status
+    _check_transition(order, target)
+
+    if target == "В работе":
+        return start_work(db, order)
+
+    if target == "Выполнена":
+        raise ApiError(
+            409,
+            "Переход в «Выполнена» выполняется через POST /api/work-orders/"
+            f"{order.id}/complete: требуются фактическое окончание, отчёт и "
+            "списание материалов",
+            "CONFLICT",
+            data={"fromStatus": order.status, "toStatus": target},
+        )
+
+    if target == "Закрыта":
+        return close_work(db, order, None)
+
+    if target == "Назначена":
+        if order.crew_id is None:
+            raise ApiError(
+                409,
+                "Переход в «Назначена» требует назначенной бригады: используйте "
+                f"POST /api/work-orders/{order.id}/crew",
+                "CONFLICT",
+                data={"fromStatus": order.status, "toStatus": target},
+            )
+        return assign_crew(db, order, order.crew_id, None)
+
+    if target == "Отменена" and order.actual_start is not None:
         raise ApiError(
             409, "Отмена запрещена: работы фактически начаты", "CONFLICT"
         )
 
     previous = order.status
-    order.status = payload.status
-    if payload.status == "Закрыта":
-        order.closed_at = datetime.now(timezone.utc)
+    order.status = target
     db.commit()
     db.refresh(order)
     _publish_status(order, previous)
@@ -500,7 +534,10 @@ def start_work(db: Session, order: WorkOrder) -> WorkOrder:
             f"(текущий: «{order.status}»)",
             "CONFLICT",
         )
-    order.actual_start = datetime.now(timezone.utc)
+    # Повторный старт после «Ожидает материалов» не должен переписывать
+    # фактическое начало и искажать простой.
+    if order.actual_start is None:
+        order.actual_start = datetime.now(timezone.utc)
     previous = order.status
     order.status = "В работе"
     db.commit()

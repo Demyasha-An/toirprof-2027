@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-ssr
+.env
+.env.local
+*.local
+.vite
+dev.log
+api-8020*.log
+screenshots/*.tmp.png
+screenshots/_debug-*.png
+npm-debug.log*

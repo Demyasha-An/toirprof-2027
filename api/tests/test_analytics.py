@@ -2,6 +2,22 @@
 
 from __future__ import annotations
 
+from datetime import date
+
+from app.services import analytics as analytics_service
+
+
+def test_analytics_downtime_clips_interval_to_period(db_session):
+    """Топ оборудования считает простой в границах периода, а не целиком."""
+    report = analytics_service.downtime(
+        db_session, date(2026, 2, 3), date(2026, 2, 3), None, "day"
+    )
+    item = next(
+        row for row in report.top_equipment if row.inventory_number == "EQ-006"
+    )
+    # Z-2026-0004: 03.02 07:00 → 04.02 00:00 = 17 часов, а не 23.
+    assert item.total_downtime_hours == 17.0
+
 
 def test_dashboard_summary(client, admin_headers):
     """Сводка дашборда: парк оборудования и срезы непусты."""
