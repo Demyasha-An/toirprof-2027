@@ -59,6 +59,9 @@ Desktop.ini
 *.bak
 *.bak-*
 *.pid
+# Full database backups may contain user records; keep them local.
+db/dump/*_full.sql
+db/dump/*_full.dump
 
 # Reports and generated
 reports/generated/
